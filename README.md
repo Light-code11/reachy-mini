@@ -14,7 +14,7 @@ There are three modes:
 
 Stop any mode with **Ctrl+C** in the start window, or `./scripts/stop.sh` from any terminal. Always stop him before you power Reachy off or unplug him.
 
-## Try the Field Desk on Windows
+## Try the Field Desk in a browser
 
 Download or clone the repository, then open `field-desk/index.html` in your browser. You can try the demo without a robot, Python or an API key.
 
