@@ -60,9 +60,11 @@
     @media(max-width:520px){.topnav{gap:12px;margin-right:10px}.topnav a{font-size:11px}.top-right{font-size:10px;gap:6px}.brand{gap:6px;font-size:13px}.brand-mark{width:29px}.brand-mark img{width:29px}.app{padding-left:16px;padding-right:16px}.heading{padding-top:28px}.heading h1{font-size:57px}.hero-logo{height:300px}.section-head .small-label{display:none}.check{font-size:12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
     /* Keep the full control surface inside the viewport. */
-    html,body{height:100%;overflow:hidden}
+    /* On a window too short to fit everything, scroll instead of clipping controls. */
+    html,body{height:auto;overflow-x:hidden}
     body{min-height:0}
-    .app{height:100svh;min-height:0;display:flex;flex-direction:column;padding-bottom:10px}
+    .app{height:max(100svh,800px);min-height:0;display:flex;flex-direction:column;padding-bottom:10px}
+    @media(max-width:760px){.app{height:max(100svh,900px)}}
     .topbar{flex:0 0 54px;height:54px}
     main{flex:1;min-height:0;display:grid;grid-template-rows:minmax(220px,1fr) minmax(190px,.86fr) minmax(142px,.62fr) 15px;gap:9px;padding-top:0}
     .heading{min-height:0;height:100%;padding:8px 0;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr)}
@@ -141,7 +143,7 @@
       .console-top{height:32px;min-height:32px;font-size:10px}.console-content{padding:5px 10px}.log{font-size:10px}.command-form{font-size:11px}.command-form input{font-size:11px}.send{min-height:32px}.examples{font-size:9px}
       .footer{font-size:9px;gap:6px}
     }
-    @media(max-height:700px){main{grid-template-rows:minmax(145px,.8fr) minmax(285px,1.5fr) minmax(105px,.68fr) 12px;gap:5px}.heading h1{font-size:clamp(34px,7.5vw,48px)}.robot-art{max-height:170px}.topbar{flex-basis:42px;height:42px}}
+    @media(max-width:760px) and (max-height:700px){main{grid-template-rows:minmax(145px,.8fr) minmax(285px,1.5fr) minmax(105px,.68fr) 12px;gap:5px}.heading h1{font-size:clamp(34px,7.5vw,48px)}.robot-art{max-height:170px}.topbar{flex-basis:42px;height:42px}}
     @media(max-width:760px) and (max-height:760px){main{grid-template-rows:minmax(128px,.68fr) minmax(270px,1.48fr) minmax(92px,.56fr) 11px;gap:4px}.robot-art{max-height:145px}.heading h1{font-size:clamp(32px,7.3vw,44px)}.mode{min-height:42px}.mode-desc{font-size:10px;min-height:16px}.readiness .check{padding:3px 0}.console-top{height:28px;min-height:28px}.examples{display:none}}
     .ready-panel {
       min-width: 0;
@@ -194,7 +196,7 @@
 </head>
 <body>
   <div class="app">
-    <header class="topbar"><div class="brand"><span class="brand-mark"><img src="reachy-face-logo.png" alt="" aria-hidden="true"></span><span>Reachy <span style="color:var(--muted);font-weight:400">Mini</span></span></div><nav class="topnav" aria-label="Page sections"><a href="#modes">Modes</a><a href="#console">Console</a></nav><div class="top-right" id="topStatus" data-state="offline" aria-live="polite"><span class="status-led"></span><span id="topStatusText">Offline · no robot service</span></div></header>
+    <header class="topbar"><div class="brand"><span class="brand-mark"><img src="reachy-face-logo.png" alt="" aria-hidden="true"></span><span>Reachy <span style="color:var(--muted);font-weight:400">Mini</span></span></div><nav class="topnav" aria-label="Page sections"><a href="#modes">Modes</a><a href="#console">Console</a></nav><div class="top-right" id="topStatus" data-state="offline" aria-live="polite"><span class="status-led"></span><span id="topStatusText">Offline · demo motion</span></div></header>
     <main>
       <div class="heading">
         <figure class="robot-art">
@@ -333,7 +335,7 @@
       let exchange = 0;
       const roleCopy = {
         '': ['What shall we try?', 'Select one or two roles to build a preview.'],
-        greeter: ['A warm hello, every time.', 'Welcome a visitor to OpenAI DevDay.'],
+        greeter: ['A warm hello, every time.', 'Welcome a visitor to the event.'],
         translator: ['So everyone is heard.', 'Try a sample exchange in English and Spanish.'],
         compliment: ['Notice the little things.', 'Offer a guest a friendly compliment.'],
         'greeter+translator': ['Welcome, in two languages.', 'Welcome a guest in English and Spanish.'],
@@ -342,7 +344,7 @@
       };
       const sampleLines = {
         greeter: [
-          ['Welcome to OpenAI DevDay!', '¡Te damos la bienvenida al DevDay de OpenAI!'],
+          ['Welcome! We are glad you are here.', '¡Te damos la bienvenida! Nos alegra que estés aquí.'],
           ['Hello! Which demo would you like to see?', '¡Hola! ¿Qué demostración te gustaría ver?']
         ],
         compliment: [
