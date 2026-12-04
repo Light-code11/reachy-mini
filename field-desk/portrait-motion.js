@@ -207,8 +207,8 @@ function createPoseConnection(viewer, onStatus) {
       close('Showing demo motion.');
       return;
     }
-    onStatus('connecting', 'Looking for the Reachy Mini service on this PC…');
-    const unavailable = 'No pose stream. Start the Reachy Mini daemon on this PC and try again.';
+    onStatus('connecting', 'Looking for the Reachy Mini service on this computer…');
+    const unavailable = 'No pose stream. Start the Reachy Mini daemon on this computer and try again.';
     try {
       socket = new WebSocket('ws://localhost:8000/api/state/ws/full?frequency=20&use_pose_matrix=false');
     } catch {
