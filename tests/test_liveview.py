@@ -87,3 +87,9 @@ async def test_compliment_button_and_outfit_status(aiohttp_client):
     r = await client.post("/action/compliment", json={})
     assert r.status == 200 and pressed == [1]
     assert (await client.post("/action/dance", json={})).status == 404
+
+
+def test_dark_frames_are_brightened_for_the_page_only():
+    frame = np.full((1080, 1920, 3), 20, np.uint8)
+    out = draw(frame, Seen([], 1920, 1080))
+    assert out.mean() > 60 and frame.mean() == 20  # the real frame is untouched

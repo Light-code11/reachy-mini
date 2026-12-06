@@ -22,6 +22,7 @@ from aiohttp import web
 log = logging.getLogger(__name__)
 
 STREAM_W = 960            # stream width in pixels (the camera is 1920 wide)
+DIM_BELOW, TARGET_MEAN, MAX_GAIN = 70.0, 100.0, 4.0  # brighten a dark picture for the page, up to 4x
 FPS = 6
 IDLE_AFTER_S = 5.0        # stop grabbing frames this long after the last viewer goes
 CENTRE_X, CENTRE_Y = 0.18, 0.25   # a face this close to the middle (share of width/height) = looking at it
@@ -62,6 +63,9 @@ def draw(frame: np.ndarray, seen: Seen, phone: Any = None, phone_locked: bool = 
 
     scale = STREAM_W / frame.shape[1]
     out = cv2.resize(frame, (STREAM_W, round(frame.shape[0] * scale)), interpolation=cv2.INTER_AREA)
+    mean = float(out.mean())
+    if mean < DIM_BELOW:  # a dark room: brighten the operator's copy only (detection uses the real frame)
+        out = cv2.convertScaleAbs(out, alpha=min(MAX_GAIN, TARGET_MEAN / max(mean, 1.0)), beta=0)
     target = max(seen.faces, key=lambda b: b[2] * b[3]) if seen.faces else None
     state = looking(seen)
     for box in seen.faces:
