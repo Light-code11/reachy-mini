@@ -207,6 +207,11 @@
     .camera-status .phone{color:#456649;font-weight:600}
     .service-list dd.ok{color:#4d815c}.service-list dd.fail{color:#b84e3a}
     .transcript-link{color:#b94e26}
+    .camera-status .outfit[data-ok="true"]{color:#9a6a00;font-weight:600}
+    .camera-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#555651}
+    .camera-actions[hidden]{display:none}
+    .camera-actions .button{min-height:36px;padding:6px 14px}
+    .said{flex:1;min-width:200px;color:var(--ink)}.said q{font-style:italic}.said small{color:var(--muted);margin-left:6px}
     @media(min-width:761px){main.live-view{grid-template-rows:minmax(250px,1.3fr) minmax(240px,1fr) minmax(100px,.45fr) 15px}.heading.live-view{grid-template-columns:minmax(0,1.6fr) minmax(0,.6fr)}}
     @media(max-width:760px){.camera-view{grid-row:1;max-height:230px}.camera-status{font-size:11px}}
   </style>
@@ -312,7 +317,8 @@
         <figure class="camera-view" id="cameraView" hidden>
           <figcaption class="camera-head"><span id="cameraTitle">What Reachy sees</span><span id="cameraFaces"></span></figcaption>
           <div class="camera-frame"><span id="cameraWait">Waiting for his camera…</span><img id="cameraImg" alt="Reachy's camera, with boxes around faces and phones"></div>
-          <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
+          <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span class="outfit" id="cameraOutfit"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
+          <div class="camera-actions" id="complimentActions" hidden><button class="button primary" id="complimentButton" type="button">Give a compliment</button><span class="said" id="cameraSaid" aria-live="polite"></span></div>
         </figure>
         <button class="connection-button" id="checkConnection" type="button">Mirror local Reachy</button>
       </div>
@@ -652,8 +658,27 @@
         $('cameraPhone').textContent = v.phone ? 'Phone held up · keeping it centred' : (v.mode === 'greeter' && !v.phone_lock ? 'Phone tracking off (run ./scripts/get_phone_model.sh)' : '');
         $('cameraScan').textContent = v.last_scan ? `Last scan: ${v.last_scan.text} · ${v.last_scan.ago_s} s ago` : (v.mode === 'greeter' ? 'No scans yet' : '');
         $('cameraNote').textContent = v.note ? 'Reachy is ' + v.note : '';
+        $('cameraOutfit').textContent = v.outfit === true ? 'Outfit in view (amber box)' : v.outfit === false && v.faces ? "Can't see an outfit yet: step back a little" : '';
+        $('cameraOutfit').dataset.ok = String(v.outfit === true);
+        const canCompliment = (v.actions || []).includes('compliment');
+        $('complimentActions').hidden = !canCompliment;
+        if (canCompliment) {
+          const said = $('cameraSaid'), last = v.last_compliment;
+          said.replaceChildren();
+          if (last) {
+            said.append('Last: ', Object.assign(document.createElement('q'), { textContent: last.text }));
+            said.append(Object.assign(document.createElement('small'), { textContent: `${last.ago_s} s ago${last.manual ? ' · from this button' : ''}${last.generic ? ' · general line (no outfit seen)' : ''}` }));
+          } else said.textContent = 'No compliments yet.';
+        }
       }
       $('cameraImg').addEventListener('error', () => { $('cameraImg').removeAttribute('src'); });
+      $('complimentButton').addEventListener('click', async () => {
+        const b = $('complimentButton');
+        b.disabled = true;
+        const r = await post('/action/compliment');
+        print(r.ok ? 'Reachy is giving a compliment.' : (r.message || 'Could not give a compliment.'), r.ok ? 'response' : 'error');
+        setTimeout(() => { b.disabled = false; }, 2000);
+      });
 
       if (location.protocol.startsWith('http')) { poll(); setInterval(poll, 1500); }
       window.addEventListener('online',()=>print('Browser network restored. Retry the connection check.'));window.addEventListener('offline',()=>print('Browser is offline.','error'));

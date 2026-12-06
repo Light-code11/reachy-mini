@@ -52,3 +52,12 @@ def test_child_env_drops_the_venv_gstreamer_paths():
 def test_failed_checks():
     out = "  ✔ USB connected\n  ✘ Reachy's mic is silent (-91 dB)."
     assert parse_checks(out)["mic"] == "fail" and parse_checks(out)["usb"] == "ok"
+
+
+async def test_action_without_reachy_running_says_so(aiohttp_client, monkeypatch):
+    import greeter.desk as desk
+    monkeypatch.setattr(desk, "VIEW_URL", "http://127.0.0.1:9")  # nothing listens here
+    client = await aiohttp_client(make_desk_app(launcher()))
+    r = await client.post("/action/compliment", json={})
+    assert r.status == 503 and "isn't answering" in (await r.json())["message"]
+    assert (await client.post("/action/compliment", data="x")).status == 415

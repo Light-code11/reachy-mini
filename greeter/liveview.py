@@ -2,7 +2,8 @@
 
 Served at http://127.0.0.1:8781 while Reachy's app runs (any mode):
   /camera.mjpg   the camera with boxes drawn on (MJPEG, shown in an <img>)
-  /vision        JSON: faces in view, whether he's looking at someone, phone lock, last scan
+  /vision        JSON: faces in view, whether he's looking at someone, phone lock, last scan, last compliment
+  /action/<name> POST (JSON only): operator buttons, e.g. "compliment" in compliment mode
 
 Frames stay in memory and only go to this Mac (127.0.0.1). Nothing is saved.
 The camera and face detector only run while the page is open, so this costs nothing otherwise.
@@ -26,7 +27,7 @@ IDLE_AFTER_S = 5.0        # stop grabbing frames this long after the last viewer
 CENTRE_X, CENTRE_Y = 0.18, 0.25   # a face this close to the middle (share of width/height) = looking at it
 ALLOWED_ORIGINS = {"http://127.0.0.1:8790", "http://localhost:8790"}
 
-ORANGE, GREY, GREEN, WHITE = (53, 103, 217), (170, 170, 170), (92, 160, 77), (255, 255, 255)  # BGR
+ORANGE, GREY, GREEN, WHITE, AMBER = (53, 103, 217), (170, 170, 170), (92, 160, 77), (255, 255, 255), (0, 176, 245)  # BGR
 
 SCAN_WORDS = {
     "success": "checked in", "already": "already checked in", "failure": "not found",
@@ -51,8 +52,12 @@ def looking(seen: Seen | None) -> str:
     return "at_someone" if dx <= CENTRE_X and dy <= CENTRE_Y else "sees_someone"
 
 
-def draw(frame: np.ndarray, seen: Seen, phone: Any = None, phone_locked: bool = False) -> np.ndarray:
-    """A smaller copy of the frame with the faces (and a held-up phone) boxed. The biggest face is orange."""
+def draw(frame: np.ndarray, seen: Seen, phone: Any = None, phone_locked: bool = False,
+         outfit: tuple[int, int, int, int] | None = None) -> np.ndarray:
+    """A smaller copy of the frame with the faces (and a held-up phone) boxed. The biggest face is orange.
+
+    outfit: (left, top, right, bottom), the area the vision model would see for a compliment or rating (amber).
+    """
     import cv2
 
     scale = STREAM_W / frame.shape[1]
@@ -65,6 +70,10 @@ def draw(frame: np.ndarray, seen: Seen, phone: Any = None, phone_locked: bool = 
         cv2.rectangle(out, (x, y), (x + w, y + h), ORANGE if main else GREY, 3 if main else 2)
         if main:
             _label(out, "looking at you" if state == "at_someone" else "turning to you", x, y, ORANGE)
+    if outfit is not None:
+        left, top, right, bottom = (int(round(v * scale)) for v in outfit)
+        cv2.rectangle(out, (left, top), (right - 1, bottom - 1), AMBER, 2)
+        _label(out, "what he compliments & rates", left, top + 28, AMBER)
     if phone is not None:
         x, y, w, h = (int(round(v * scale)) for v in (phone.x, phone.y, phone.w, phone.h))
         cv2.rectangle(out, (x, y), (x + w, y + h), GREEN, 3)
@@ -93,10 +102,16 @@ class LiveView:
         phone_lock: Any = None,
         note: Callable[[], str | None] = lambda: None,
         clock: Callable[[], float] = time.monotonic,
+        outfit: Callable[[tuple, list], tuple[int, int, int, int] | None] | None = None,
+        extra: Callable[[], dict] = dict,
+        actions: dict[str, Callable[[], tuple[bool, str]]] | None = None,
     ) -> None:
         self.mode = mode
         self._get_frame, self._detect = get_frame, detect_faces
         self._phone_lock, self._note, self._clock = phone_lock, note, clock
+        self._outfit, self._extra = outfit, extra  # outfit: clothing_box(shape, faces), compliment mode only
+        self.actions = actions or {}
+        self.outfit_box: tuple[int, int, int, int] | None = None
         self.seen: Seen | None = None
         self.camera = False
         self.jpeg: bytes | None = None
@@ -130,6 +145,9 @@ class LiveView:
             "phone_lock": phone_lock is not None,
             "last_scan": scan,
             "note": self._note(),
+            "outfit": None if self._outfit is None else (self.outfit_box is not None),
+            "actions": sorted(self.actions),
+            **self._extra(),
         }
 
     async def step(self) -> None:
@@ -142,9 +160,10 @@ class LiveView:
             return
         faces = await asyncio.to_thread(self._detect, frame)
         self.seen = Seen([tuple(float(v) for v in f.bbox) for f in faces], frame.shape[1], frame.shape[0])
+        self.outfit_box = self._outfit(frame.shape, list(faces)) if self._outfit is not None else None
         pl = self._phone_lock
         box = getattr(pl, "box", None) if pl is not None else None
-        img = await asyncio.to_thread(draw, frame, self.seen, box, bool(pl is not None and pl.locked))
+        img = await asyncio.to_thread(draw, frame, self.seen, box, bool(pl is not None and pl.locked), self.outfit_box)
         ok, jpeg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 75])
         if ok:
             self.jpeg = jpeg.tobytes()
@@ -161,7 +180,7 @@ class LiveView:
                     log.exception("live view step failed")
                 await asyncio.sleep(1 / FPS)
             else:
-                self.seen = None
+                self.seen = self.outfit_box = None
                 await asyncio.sleep(0.5)
 
     async def next_frame(self, after: int, timeout: float = 2.0) -> tuple[int, bytes | None]:
@@ -211,7 +230,18 @@ def make_view_app(view: LiveView) -> web.Application:
             view.stream_closed()
         return resp
 
+    async def action(request: web.Request) -> web.Response:
+        # JSON only and no CORS preflight answer, so only same-origin callers (the Field Desk server) can press it.
+        if request.content_type != "application/json":
+            return web.json_response({"ok": False, "message": "json only"}, status=415)
+        fn = view.actions.get(request.match_info["name"])
+        if fn is None:
+            return web.json_response({"ok": False, "message": "Not available in this mode."}, status=404)
+        ok, message = fn()
+        return web.json_response({"ok": ok, "message": message}, status=200 if ok else 409)
+
     app = web.Application(middlewares=[cors])
     app.router.add_get("/vision", vision)
+    app.router.add_post("/action/{name}", action)
     app.router.add_get("/camera.mjpg", camera)
     return app

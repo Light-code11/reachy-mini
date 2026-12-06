@@ -14,7 +14,7 @@ import signal
 from pathlib import Path
 from typing import Callable, Sequence
 
-from aiohttp import web
+from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
 log = logging.getLogger(__name__)
 
@@ -186,7 +186,22 @@ def make_desk_app(launcher: Launcher, page_dir: Path = PAGE_DIR) -> web.Applicat
         ok, msg = await launcher.stop()
         return web.json_response({"ok": ok, "message": msg})
 
+    async def action(request: web.Request) -> web.Response:
+        """Operator buttons (e.g. Give a compliment): passed to Reachy's app, which only takes them from here."""
+        if (bad := json_only(request)) is not None:
+            return bad
+        name = request.match_info["name"]
+        if not name.isalpha():
+            return web.json_response({"ok": False, "message": "bad action"}, status=400)
+        try:
+            async with ClientSession(timeout=ClientTimeout(total=5)) as s:
+                async with s.post(f"{VIEW_URL}/action/{name}", json={}) as r:
+                    return web.json_response(await r.json(), status=r.status)
+        except (ClientError, asyncio.TimeoutError, ValueError):
+            return web.json_response({"ok": False, "message": "Reachy's app isn't answering. Is he running?"}, status=503)
+
     app = web.Application()
+    app.router.add_post("/action/{name}", action)
     app.router.add_get("/", index)
     app.router.add_get("/status", status)
     app.router.add_post("/start", start)

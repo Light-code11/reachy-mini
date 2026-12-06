@@ -16,6 +16,7 @@ Stop any mode with **Ctrl+C** in the start window, or `./scripts/stop.sh` from a
 - start Reachy in any mode, and stop him
 - watch each startup check (USB, motors, camera, mic, voice)
 - see what his camera sees while he runs, with a box on the face he's looking at and on any phone held up for a QR scan, plus the last check-in result.
+- in compliment mode, see the amber box he compliments and rates (only that part goes to the vision model), read his last compliment, and press **Give a compliment** to make him give one now.
 
 It notices on its own when you plug Reachy in. Closing the desk doesn't stop Reachy.
 

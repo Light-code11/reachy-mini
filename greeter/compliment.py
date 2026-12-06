@@ -22,13 +22,16 @@ PROMPT = (
 MIN_CROP_HEIGHT = 80
 
 
-def crop_below_face(frame: np.ndarray, faces: list) -> np.ndarray | None:
-    """Return the region below the largest face's chin, or None (never a crop that could include a face)."""
+def clothing_box(shape: tuple, faces: list) -> tuple[int, int, int, int] | None:
+    """(left, top, right, bottom) of the region below the largest face's chin, or None if there isn't a safe one.
+
+    This is exactly what goes to the vision model for compliments and outfit ratings (the Field Desk draws it).
+    """
     if not faces:
         return None
     guest = max(faces, key=lambda f: f.bbox[2] * f.bbox[3])
     x, y, w, h = guest.bbox
-    height, width = frame.shape[:2]
+    height, width = shape[:2]
     top = int(y + h + 0.15 * h)
     cx = x + w / 2
     left, right = max(0, int(cx - 1.5 * w)), min(width, int(cx + 1.5 * w))
@@ -41,7 +44,16 @@ def crop_below_face(frame: np.ndarray, faces: list) -> np.ndarray | None:
         mx, my = 0.2 * fw, 0.2 * fh
         if fx - mx < right and fx + fw + mx > left and fy - my < height and fy + fh + my > top:
             return None
-    return frame[top:height, left:right]
+    return left, top, right, height
+
+
+def crop_below_face(frame: np.ndarray, faces: list) -> np.ndarray | None:
+    """Return the region below the largest face's chin, or None (never a crop that could include a face)."""
+    box = clothing_box(frame.shape, faces)
+    if box is None:
+        return None
+    left, top, right, bottom = box
+    return frame[top:bottom, left:right]
 
 
 RATE_PROMPT = (

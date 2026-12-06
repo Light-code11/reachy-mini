@@ -17,7 +17,7 @@ from reachy_mini.vision.face_detector import FaceDetector
 from greeter.arrival import ArrivalPrompter
 from greeter.checkin import CheckinGate, ScanResult
 from greeter.complimenter import DANCE_TOOL, INSTRUCTIONS as COMPLIMENTER_INSTRUCTIONS, WAKE_LINE, Complimenter
-from greeter.compliment import crop_below_face, rate_outfit, suggest_compliment
+from greeter.compliment import clothing_box, crop_below_face, rate_outfit, suggest_compliment
 from greeter.config import Settings, load_settings
 from greeter.event_info import build_instructions, fetch_event_text
 from greeter.greeter import Greeter
@@ -259,8 +259,16 @@ async def run_complimenter(settings: Settings) -> None:
                 await comp.handle_face(bool(found), now, can_prompt=not voice.speaking())  # room chatter doesn't block
                 await asyncio.sleep(0.25)
 
+        def last_compliment() -> dict:
+            last = comp.last
+            if last is None:
+                return {"last_compliment": None}
+            return {"last_compliment": {"text": last["text"], "generic": last["generic"], "manual": last["manual"],
+                                        "ago_s": round(time.monotonic() - last["at"])}}
+
         view = LiveView("compliment", mini.media.get_frame, detector.detect,  # in memory only, never saved
-                        note=lambda: "quiet (say \"Reachy, wake up\")" if comp.quiet else ("dancing" if comp.dancing else None))
+                        note=lambda: "quiet (say \"Reachy, wake up\")" if comp.quiet else ("dancing" if comp.dancing else None),
+                        outfit=clothing_box, extra=last_compliment, actions={"compliment": comp.compliment_now})
         view_runner = await start_live_view(settings, view)
         log.info("complimenter ready")
         try:

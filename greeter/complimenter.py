@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 import logging
 import re
 from collections import deque
@@ -99,6 +100,8 @@ class Complimenter:
         self._last_at = float("-inf")
         self._busy = False
         self.dancing = False
+        self.last: dict | None = None  # the last compliment: text, when (monotonic), generic or not, manual or not
+        self._clock = time.monotonic
         self._tasks: set[asyncio.Task] = set()
         self._move_lock = asyncio.Lock()
 
@@ -126,6 +129,20 @@ class Complimenter:
         if command == "dance" and self.start_dance(f"heard {transcript!r}"):  # silent, so works in quiet mode too
             return command
         return None
+
+    def compliment_now(self) -> tuple[bool, str]:
+        """The operator's 'Give a compliment' button on the Field Desk."""
+        if self.quiet:
+            return False, 'He\'s in quiet mode. Say "Reachy, wake up" first.'
+        if self.dancing:
+            return False, "He's dancing. Try again in a few seconds."
+        if self._busy:
+            return False, "He's already working on a compliment."
+        log.info("compliment requested from the Field Desk")
+        self._last_at = self._clock()
+        self._busy = True
+        self._spawn(self._compliment(manual=True))
+        return True, "Complimenting now."
 
     def start_dance(self, why: str = "") -> bool:
         """Start a dance unless one is already running. Called from the transcript check or the voice model's tool."""
@@ -156,7 +173,7 @@ class Complimenter:
         while self._tasks:
             await asyncio.gather(*list(self._tasks), return_exceptions=True)
 
-    async def _compliment(self) -> None:
+    async def _compliment(self, manual: bool = False) -> None:
         try:
             try:
                 text = await asyncio.wait_for(self._get_compliment(list(self.recent)), self._window_s)
@@ -165,9 +182,11 @@ class Complimenter:
                 text = None
             if self.quiet:
                 return
-            if not text or text in self.recent:
+            generic = not text or text in self.recent
+            if generic:
                 text = self._next_fallback()
             self.recent.append(text)
+            self.last = {"text": text, "at": self._clock(), "generic": generic, "manual": manual}
             await self.speech.put(text, max_age_s=LINE_MAX_AGE_S)
             self._spawn(self._move(self._moves.perk_up))
         finally:
