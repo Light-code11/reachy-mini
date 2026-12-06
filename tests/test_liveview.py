@@ -77,7 +77,7 @@ async def test_compliment_button_and_outfit_status(aiohttp_client):
     view = LiveView("compliment", lambda: np.zeros((1080, 1920, 3), np.uint8),
                     lambda f: [Face((900, 300, 120, 120))], outfit=clothing_box,
                     extra=lambda: {"last_compliment": None},
-                    actions={"compliment": lambda: (pressed.append(1) or True, "Complimenting now.")})
+                    actions={"compliment": lambda body: (pressed.append(body) or True, "Complimenting now.")})
     await view.step()
     assert view.outfit_box == (780, 438, 1140, 1080)
     client = await aiohttp_client(make_view_app(view))
@@ -85,7 +85,7 @@ async def test_compliment_button_and_outfit_status(aiohttp_client):
     assert s["outfit"] is True and s["actions"] == ["compliment"] and s["last_compliment"] is None
     assert (await client.post("/action/compliment", data="x")).status == 415  # no cross-site form posts
     r = await client.post("/action/compliment", json={})
-    assert r.status == 200 and pressed == [1]
+    assert r.status == 200 and pressed == [{}]
     assert (await client.post("/action/dance", json={})).status == 404
 
 

@@ -194,8 +194,12 @@ def make_desk_app(launcher: Launcher, page_dir: Path = PAGE_DIR) -> web.Applicat
         if not name.isalpha():
             return web.json_response({"ok": False, "message": "bad action"}, status=400)
         try:
+            body = await request.json()
+        except ValueError:
+            body = {}
+        try:
             async with ClientSession(timeout=ClientTimeout(total=5)) as s:
-                async with s.post(f"{VIEW_URL}/action/{name}", json={}) as r:
+                async with s.post(f"{VIEW_URL}/action/{name}", json=body if isinstance(body, dict) else {}) as r:
                     return web.json_response(await r.json(), status=r.status)
         except (ClientError, asyncio.TimeoutError, ValueError):
             return web.json_response({"ok": False, "message": "Reachy's app isn't answering. Is he running?"}, status=503)

@@ -108,7 +108,7 @@ class LiveView:
         clock: Callable[[], float] = time.monotonic,
         outfit: Callable[[tuple, list], tuple[int, int, int, int] | None] | None = None,
         extra: Callable[[], dict] = dict,
-        actions: dict[str, Callable[[], tuple[bool, str]]] | None = None,
+        actions: dict[str, Callable[[dict], tuple[bool, str]]] | None = None,
     ) -> None:
         self.mode = mode
         self._get_frame, self._detect = get_frame, detect_faces
@@ -241,7 +241,11 @@ def make_view_app(view: LiveView) -> web.Application:
         fn = view.actions.get(request.match_info["name"])
         if fn is None:
             return web.json_response({"ok": False, "message": "Not available in this mode."}, status=404)
-        ok, message = fn()
+        try:
+            body = await request.json()
+        except ValueError:
+            body = {}
+        ok, message = fn(body if isinstance(body, dict) else {})
         return web.json_response({"ok": ok, "message": message}, status=200 if ok else 409)
 
     app = web.Application(middlewares=[cors])

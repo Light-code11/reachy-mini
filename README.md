@@ -8,7 +8,7 @@ There are four modes:
 |---|---|---|
 | **Greeter** | `./scripts/start.sh` | Checks guests in from their Luma ticket QR code, welcomes them by first name, gives the odd outfit compliment and answers questions about the event. |
 | **Compliment** | `./scripts/start.sh compliment` | Compliments everyone who walks up, with a specific detail ("Love that black jacket!"). |
-| **Roast** | `./scripts/start.sh roast` | A friendly roast of each guest's outfit ("Bold choice wearing the lanyard as your main accessory"). Clothes and style only, never the person. |
+| **Roast** | `./scripts/start.sh roast` | A friendly roast of each guest's outfit ("Bold choice wearing the lanyard as your main accessory"). Three levels: Playful, Spicy, Savage (default). Set `ROAST_LEVEL` in `.env` or switch live on the Field Desk. Clothes and style only, never the person. |
 | **Translator** | `./scripts/start.sh translator` | Relays a conversation between two people on his left and right, each in their own language. A live transcript, always with English, is at http://127.0.0.1:8780. |
 
 Stop any mode with **Ctrl+C** in the start window, or `./scripts/stop.sh` from any terminal. Always stop him before you power Reachy off or unplug him.

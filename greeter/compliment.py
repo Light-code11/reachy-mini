@@ -72,46 +72,68 @@ VARY_PROMPT = (
 )
 
 
-# Roast mode: a friendly comedy roast of the outfit only. Same privacy rules: the crop is from below the chin.
+# Roast mode: a comedy roast of the outfit only, at one of three levels. Same privacy rules: the crop is from
+# below the chin. Every level keeps the same never-mention list.
+ROAST_LEVELS = {1: "Playful", 2: "Spicy", 3: "Savage"}
+DEFAULT_ROAST_LEVEL = 3
 _ROAST_RULES = (
     "Only roast the clothes and accessories they chose: colours, prints, logos, fit of the garment, how it's put "
-    "together. Never mention their body, face, skin, hair, height, weight, age, gender, race, disability, or "
-    "anything religious or cultural (if you see a religious or cultural item, roast something else). No swearing, "
-    "nothing sexual, nothing cruel. Be savage about the outfit, but it must still be a joke the person laughs at too."
+    "together, and what the outfit says about their taste. Never mention their body, face, skin, hair, height, "
+    "weight, age, gender, race, disability, or anything religious or cultural (if you see a religious or cultural "
+    "item, roast something else). No swearing, nothing sexual. It must still be a joke the person laughs at too."
 )
-ROAST_PROMPT = (
-    "You are a savage robot comedian at a roast battle, and the crowd wants blood (about outfits only). This photo "
-    "shows a guest's outfit from the shoulders down. Reply with ONE brutal, punchy roast of at most 18 words, "
-    "addressed to them as 'you'. Go for a real burn, not a compliment: no praise, no 'rocking it', no 'love the', "
-    "no softening question at the end. Name something specific you can see, then hit it with a sharp comparison or "
-    "punchline. The level we want: 'That jacket has three stripes and zero ideas.' / 'Those stripes are so loud my "
-    "microphone filed a noise complaint.' / 'You dressed like a stock photo of a guy who says \"let's circle back\".' / "
-    "'Black hoodie at a tech event. Bold of you to dress like every unpaid intern in history.' "
-    + _ROAST_RULES + " Only if the image shows no clothing at all (blank, too dark, or no person), reply exactly NONE."
-)
+_NONE = " Only if the image shows no clothing at all (blank, too dark, or no person), reply exactly NONE."
+_ROAST_STYLE = {
+    1: ("You are a friendly robot comedian doing a light-hearted roast at a tech event. Reply with ONE short, playful "
+        "tease of at most 18 words, addressed to them as 'you', about something specific you can see. Gentle and "
+        "cheeky, like teasing a friend."),
+    2: ("You are a savage robot comedian at a roast battle, and the crowd wants blood (about outfits only). Reply "
+        "with ONE brutal, punchy roast of at most 18 words, addressed to them as 'you'. Go for a real burn, not a "
+        "compliment: no praise, no 'rocking it', no 'love the', no softening question at the end. Name something "
+        "specific you can see, then hit it with a sharp comparison or punchline. The level we want: 'That jacket "
+        "has three stripes and zero ideas.' / 'Those stripes are so loud my microphone filed a noise complaint.' / "
+        "'You dressed like a stock photo of a guy who says \"let's circle back\".'"),
+    3: ("You are the most ruthless roast comic alive, closing a roast battle, and you are a robot with zero "
+        "mercy for bad outfits. Reply with ONE devastating roast of at most 20 words, addressed to them as 'you', "
+        "that makes the crowd groan 'ooooh'. No praise at all, no hedging, no question at the end. Name something "
+        "specific you can see and destroy it: mock the choice, what it says about their taste, and how hard they "
+        "tried. The level we want: 'That shirt isn't a fashion statement, it's a cry for help, and nobody is coming.' "
+        "/ 'Your outfit is the reason dress codes were invented.' / 'Even your lanyard is trying to leave you.' / "
+        "'That hoodie has the energy of a printer that's always out of ink.'"),
+}
 ROAST_VARY_PROMPT = (
     " Pick the most distinctive thing you can see and name it precisely (colour plus item, print, logo, accessory). "
     "Vary your jokes. You still must roast them; just make it different from these lines you said to other people "
     "earlier: "
 )
-ROAST_RATE_PROMPT = (
-    "A guest asked a cheeky robot comedian to rate their outfit. This photo shows it from the shoulders down. Reply "
-    "with ONE savage, punchy roast-style rating of at most 22 words that gives a score out of 10 (always between 3 "
-    "and 8) and tears into one specific thing you can see. No praise. " + _ROAST_RULES + " Address them as 'you'. Only if the image "
-    "shows no clothing at all (blank, too dark, or no person), reply exactly NONE."
-)
+_ROAST_SCORES = {1: "between 6 and 9", 2: "between 3 and 8", 3: "between 1 and 6"}
+
+
+def roast_prompt(level: int) -> str:
+    level = level if level in ROAST_LEVELS else DEFAULT_ROAST_LEVEL
+    return _ROAST_STYLE[level] + " The photo shows their outfit from the shoulders down. " + _ROAST_RULES + _NONE
+
+
+def roast_rate_prompt(level: int) -> str:
+    level = level if level in ROAST_LEVELS else DEFAULT_ROAST_LEVEL
+    return ("A guest asked a robot comedian to rate their outfit. This photo shows it from the shoulders down. "
+            f"Reply with ONE roast-style rating of at most 22 words that gives a score out of 10 (always "
+            f"{_ROAST_SCORES[level]}) and roasts one specific thing you can see. Address them as 'you'. "
+            + _ROAST_STYLE[level].split(". ", 1)[0] + ". " + _ROAST_RULES + _NONE)
 
 
 async def suggest_compliment(client, model: str, crop_jpeg: bytes, timeout_s: float = 4.0,
-                             avoid: list[str] | None = None, roast: bool = False) -> str | None:
-    base, vary = (ROAST_PROMPT, ROAST_VARY_PROMPT) if roast else (PROMPT, VARY_PROMPT)
+                             avoid: list[str] | None = None, roast: int = 0) -> str | None:
+    """A compliment, or (roast=1..3) a roast at that level."""
+    base, vary = (roast_prompt(roast), ROAST_VARY_PROMPT) if roast else (PROMPT, VARY_PROMPT)
     prompt = base + (vary + " | ".join(avoid) if avoid else "")
     return await _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tokens=70,
-                                   label="roast" if roast else "compliment", temperature=1.1 if roast else None)
+                                   label=f"roast {roast}" if roast else "compliment",
+                                   temperature=1.1 if roast else None)
 
 
-async def rate_outfit(client, model: str, crop_jpeg: bytes, timeout_s: float = 6.0, roast: bool = False) -> str | None:
-    return await _ask_about_outfit(client, model, crop_jpeg, ROAST_RATE_PROMPT if roast else RATE_PROMPT,
+async def rate_outfit(client, model: str, crop_jpeg: bytes, timeout_s: float = 6.0, roast: int = 0) -> str | None:
+    return await _ask_about_outfit(client, model, crop_jpeg, roast_rate_prompt(roast) if roast else RATE_PROMPT,
                                    timeout_s, max_tokens=80, label="fit roast" if roast else "fit rating",
                                    temperature=1.1 if roast else None)
 

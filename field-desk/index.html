@@ -211,6 +211,11 @@
     .camera-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#555651}
     .camera-actions[hidden]{display:none}
     .camera-actions .button{min-height:36px;padding:6px 14px}
+    .roast-level{display:inline-flex;border:1px solid #b8b7b1;border-radius:2px;overflow:hidden}
+    .roast-level[hidden]{display:none}
+    .roast-level button{border:0;background:transparent;font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;color:var(--ink);min-height:36px}
+    .roast-level button+button{border-left:1px solid #b8b7b1}
+    .roast-level button[aria-pressed="true"]{background:#20211f;color:#fff}
     .said{flex:1;min-width:200px;color:var(--ink)}.said q{font-style:italic}.said small{color:var(--muted);margin-left:6px}
     /* While Reachy runs, his camera gets the full width at its real 16:9 shape; the page scrolls instead of squeezing it. */
     .app.live-view{height:auto}
@@ -326,7 +331,7 @@
           <figcaption class="camera-head"><span id="cameraTitle">What Reachy sees</span><span id="cameraFaces"></span></figcaption>
           <div class="camera-frame"><span id="cameraWait">Waiting for his camera…</span><img id="cameraImg" alt="Reachy's camera, with boxes around faces and phones"></div>
           <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span class="outfit" id="cameraOutfit"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
-          <div class="camera-actions" id="complimentActions" hidden><button class="button primary" id="complimentButton" type="button">Give a compliment</button><span class="said" id="cameraSaid" aria-live="polite"></span></div>
+          <div class="camera-actions" id="complimentActions" hidden><button class="button primary" id="complimentButton" type="button">Give a compliment</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div>
         </figure>
         <button class="connection-button" id="checkConnection" type="button">Mirror local Reachy</button>
       </div>
@@ -682,6 +687,8 @@
         $('complimentActions').hidden = !canCompliment;
         const roasting = v.mode === 'roast';
         $('complimentButton').textContent = roasting ? 'Roast them' : 'Give a compliment';
+        $('roastLevel').hidden = !v.roast_level;
+        document.querySelectorAll('#roastLevel [data-level]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.level) === v.roast_level)));
         if (canCompliment) {
           const said = $('cameraSaid'), last = v.last_compliment;
           said.replaceChildren();
@@ -692,6 +699,11 @@
         }
       }
       $('cameraImg').addEventListener('error', () => { $('cameraImg').removeAttribute('src'); });
+      document.querySelectorAll('#roastLevel [data-level]').forEach(b => b.addEventListener('click', async () => {
+        const r = await post('/action/roastlevel', { level: Number(b.dataset.level) });
+        print(r.message || (r.ok ? 'Done.' : 'Could not change the level.'), r.ok ? 'response' : 'error');
+        vision();
+      }));
       $('complimentButton').addEventListener('click', async () => {
         const b = $('complimentButton');
         b.disabled = true;

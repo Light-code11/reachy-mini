@@ -104,12 +104,24 @@ def test_compliment_prompt_always_finds_something():
 
 async def test_roast_mode_uses_the_roast_prompts_with_the_same_limits():
     c = FakeClient("That lanyard is doing a lot of heavy lifting for this outfit.")
-    assert await suggest_compliment(c, "m", b"jpg", avoid=["old line"], roast=True)
-    prompt = c.kwargs["input"][0]["content"][0]["text"]
-    assert "roast" in prompt and "Never mention their body, face" in prompt and "old line" in prompt
-    c2 = FakeClient("7/10")
-    await rate_outfit(c2, "m", b"jpg", roast=True)
-    assert "roast-style rating" in c2.kwargs["input"][0]["content"][0]["text"]
+    for level in (1, 2, 3):
+        assert await suggest_compliment(c, "m", b"jpg", avoid=["old line"], roast=level)
+        prompt = c.kwargs["input"][0]["content"][0]["text"]
+        assert "roast" in prompt and "Never mention their body, face" in prompt and "old line" in prompt
+        assert c.kwargs["temperature"] == 1.1
+    c2 = FakeClient("3/10")
+    await rate_outfit(c2, "m", b"jpg", roast=3)
+    assert "roast-style rating" in c2.kwargs["input"][0]["content"][0]["text"] and "between 1 and 6" in c2.kwargs["input"][0]["content"][0]["text"]
     c3 = FakeClient("Nice!")
     await suggest_compliment(c3, "m", b"jpg")
-    assert "roast" not in c3.kwargs["input"][0]["content"][0]["text"]  # compliment mode unchanged
+    assert "roast" not in c3.kwargs["input"][0]["content"][0]["text"] and "temperature" not in c3.kwargs  # unchanged
+
+
+def test_roast_levels_get_harsher_but_keep_the_rules():
+    from greeter.compliment import roast_prompt
+    from greeter.complimenter import roast_instructions
+    assert "Gentle" in roast_prompt(1) and "brutal" in roast_prompt(2) and "ruthless" in roast_prompt(3)
+    assert roast_prompt(9) == roast_prompt(3)  # unknown level: the default
+    for level in (1, 2, 3):
+        assert "Never mention their body, face, skin, hair" in roast_prompt(level)
+        assert "Never comment on body, face, skin, hair" in roast_instructions(level)
