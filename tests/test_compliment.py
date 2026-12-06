@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 from reachy_mini.vision.face_detector import Face
 
-from greeter.compliment import crop_below_face, suggest_compliment
+from greeter.compliment import crop_below_face, rate_outfit, suggest_compliment
 
 FRAME = np.zeros((720, 1280, 3), np.uint8)
 
@@ -100,3 +100,37 @@ async def test_rate_outfit_none_and_errors():
 def test_compliment_prompt_always_finds_something():
     from greeter.compliment import PROMPT
     assert "always" in PROMPT.lower() and "colour" in PROMPT
+
+
+async def test_roast_mode_uses_the_roast_prompts_with_the_same_limits():
+    c = FakeClient("That lanyard is doing a lot of heavy lifting for this outfit.")
+    for level in (1, 2, 3):
+        assert await suggest_compliment(c, "m", b"jpg", avoid=["old line"], roast=level)
+        prompt = c.kwargs["input"][0]["content"][0]["text"]
+        assert "roast" in prompt and "Never mention their body, face" in prompt and "old line" in prompt
+        assert c.kwargs["temperature"] == 1.1
+    c2 = FakeClient("3/10")
+    await rate_outfit(c2, "m", b"jpg", roast=3)
+    assert "roast-style rating" in c2.kwargs["input"][0]["content"][0]["text"] and "between 1 and 6" in c2.kwargs["input"][0]["content"][0]["text"]
+    c3 = FakeClient("Nice!")
+    await suggest_compliment(c3, "m", b"jpg")
+    assert "roast" not in c3.kwargs["input"][0]["content"][0]["text"] and "temperature" not in c3.kwargs  # unchanged
+
+
+def test_roast_levels_get_harsher_but_keep_the_rules():
+    from greeter.compliment import roast_prompt
+    from greeter.complimenter import roast_instructions
+    assert "Gentle" in roast_prompt(1) and "brutal" in roast_prompt(2) and "ruthless" in roast_prompt(3)
+    assert roast_prompt(9) == roast_prompt(3)  # unknown level: the default
+    for level in (1, 2, 3):
+        assert "Never mention their body, face, skin, hair" in roast_prompt(level)
+        assert "Never comment on body, face, skin, hair" in roast_instructions(level)
+
+
+def test_dark_crops_are_brightened_before_the_vision_model():
+    frame = np.full((1080, 1920, 3), 20, np.uint8)
+    crop = crop_below_face(frame, [Face(bbox=(900, 200, 120, 120), right_eye=(0, 0), left_eye=(0, 0), nose=(0, 0))])
+    assert crop is not None and crop.mean() > 60 and frame.mean() == 20
+    bright = np.full((200, 200, 3), 150, np.uint8)
+    from greeter.compliment import brighten_if_dark
+    assert brighten_if_dark(bright) is bright

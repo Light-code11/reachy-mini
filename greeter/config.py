@@ -11,26 +11,32 @@ class Settings:
     realtime_model: str = "gpt-realtime"
     voice: str = "marin"
     compliment_model: str = "gpt-4.1-mini"
+    roast_model: str = "gpt-4.1"  # roast mode: funnier than mini, still ~2 s
     server_port: int = 8765
     daemon_url: str = "http://127.0.0.1:8000"
     event_url: str = "https://luma.com/event/evt-ZLcgMdLTqHF8bK3"
     event_name: str = "OpenAI Dev Day"  # spoken: "MLAI welcomes you to the {event_name}!"
     transcript_port: int = 8780  # translator mode: live transcript page at http://127.0.0.1:8780
-    mode: str = "greeter"  # or "translator", "compliment"
+    view_port: int = 8781  # camera view for the Field Desk at http://127.0.0.1:8781/camera.mjpg
+    roast_level: int = 3  # roast mode: 1 playful, 2 spicy, 3 savage (also changeable on the Field Desk)
+    mode: str = "greeter"  # or "translator", "compliment", "roast"
 
 
-MODES = ("greeter", "translator", "compliment")
+MODES = ("greeter", "translator", "compliment", "roast")
 
 _OPTIONAL = {
     "REALTIME_MODEL": ("realtime_model", str),
     "REALTIME_VOICE": ("voice", str),
     "COMPLIMENT_MODEL": ("compliment_model", str),
+    "ROAST_MODEL": ("roast_model", str),
     "GREETER_PORT": ("server_port", int),
     "DAEMON_URL": ("daemon_url", str),
     "EVENT_URL": ("event_url", str),
     "EVENT_NAME": ("event_name", str),
     "REACHY_MODE": ("mode", lambda v: v.lower()),
     "TRANSCRIPT_PORT": ("transcript_port", int),
+    "VIEW_PORT": ("view_port", int),
+    "ROAST_LEVEL": ("roast_level", lambda v: min(3, max(1, int(v)))),
 }
 
 

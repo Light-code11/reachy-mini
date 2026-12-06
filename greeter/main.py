@@ -7,6 +7,7 @@ import os
 import signal
 import time
 from pathlib import Path
+from typing import Callable
 
 import cv2
 import httpx
@@ -16,11 +17,13 @@ from reachy_mini.vision.face_detector import FaceDetector
 
 from greeter.arrival import ArrivalPrompter
 from greeter.checkin import CheckinGate, ScanResult
-from greeter.complimenter import DANCE_TOOL, INSTRUCTIONS as COMPLIMENTER_INSTRUCTIONS, WAKE_LINE, Complimenter
-from greeter.compliment import crop_below_face, rate_outfit, suggest_compliment
+from greeter.complimenter import (DANCE_TOOL, FALLBACK_ROASTS_BY_LEVEL, INSTRUCTIONS as COMPLIMENTER_INSTRUCTIONS,
+                                  ROAST_WAKE_LINE, WAKE_LINE, Complimenter, roast_instructions)
+from greeter.compliment import ROAST_LEVELS, clothing_box, crop_below_face, rate_outfit, suggest_compliment
 from greeter.config import Settings, load_settings
 from greeter.event_info import build_instructions, fetch_event_text
 from greeter.greeter import Greeter
+from greeter.liveview import LiveView, make_view_app
 from greeter.phone import PhoneLock, head_yaw_pitch, load_detector
 from greeter.robot import Moves
 from greeter.server import make_app, start_server
@@ -63,8 +66,19 @@ async def scan_loop(queue: asyncio.Queue[ScanResult], greeter: Greeter, on_scan=
     while True:
         result = await queue.get()
         if on_scan:
-            on_scan()
+            on_scan(result)
         await greeter.handle_scan(result)
+
+
+async def start_live_view(settings: Settings, view: LiveView):
+    """Serve what Reachy sees to the Field Desk. If the port is taken, carry on without it."""
+    try:
+        runner = await start_server(make_view_app(view), settings.view_port)
+    except OSError as e:
+        log.warning("camera view off: port %d busy (%s)", settings.view_port, e)
+        return None
+    log.info("camera view on http://127.0.0.1:%d/camera.mjpg", settings.view_port)
+    return runner
 
 
 async def run_translator(settings: Settings) -> None:
@@ -159,11 +173,15 @@ async def run_translator(settings: Settings) -> None:
 
         voice.on_connected = start_setup
         voice.set_listening(True)
+        view = LiveView("translator", mini.media.get_frame, detector.detect)  # in memory only, never saved
+        view_runner = await start_live_view(settings, view)
         log.info("translator ready")
         try:
-            await voice.run()
+            await asyncio.gather(voice.run(), view.run())
         finally:
             await page.cleanup()
+            if view_runner:
+                await view_runner.cleanup()
             try:
                 async with httpx.AsyncClient(timeout=3.0) as client:
                     await client.post(f"{settings.daemon_url}/api/media/tracking/disable")
@@ -171,7 +189,8 @@ async def run_translator(settings: Settings) -> None:
                 log.warning("could not disable head tracking on exit")
 
 
-def make_compliment_fn(mini, detector, openai_client, settings: Settings):
+def make_compliment_fn(mini, detector, openai_client, settings: Settings, roast: Callable[[], int] = lambda: 0):
+    """roast() is 0 for compliments, or the current roast level (1-3)."""
     async def get_compliment(avoid: list[str] | None = None) -> str | None:
         frame = mini.media.get_frame()  # in memory only, never saved
         if frame is None:
@@ -182,12 +201,20 @@ def make_compliment_fn(mini, detector, openai_client, settings: Settings):
             log.info("compliment: no face found or too little clothing in view; nothing sent")
             return None
         ok, jpeg = cv2.imencode(".jpg", crop, [cv2.IMWRITE_JPEG_QUALITY, 80])
-        return await suggest_compliment(openai_client, settings.compliment_model, jpeg.tobytes(), avoid=avoid) if ok else None
+        level = roast()
+        model = settings.roast_model if level else settings.compliment_model
+        return await suggest_compliment(openai_client, model, jpeg.tobytes(), avoid=avoid,
+                                        roast=level) if ok else None
     return get_compliment
 
 
-async def run_complimenter(settings: Settings) -> None:
-    """Compliment mode: compliment everyone who walks up; 'be quiet' silences him until 'wake up'."""
+async def run_complimenter(settings: Settings, roast: bool = False) -> None:
+    """Compliment mode: compliment everyone who walks up; 'be quiet' silences him until 'wake up'.
+
+    roast=True is roast mode: the same, but he roasts their outfit (clothes only) instead, at a level from
+    ROAST_LEVEL in .env that the Field Desk can change while he runs.
+    """
+    level = {"v": settings.roast_level if roast else 0}
     with ReachyMini() as mini:
         async with httpx.AsyncClient(timeout=3.0) as client:
             await client.post(f"{settings.daemon_url}/api/media/tracking/enable")
@@ -198,7 +225,8 @@ async def run_complimenter(settings: Settings) -> None:
 
         async def rate_current_fit() -> dict:
             return await rate_fit(mini.media.get_frame, detector.detect,
-                                  lambda jpeg: rate_outfit(openai_client, settings.compliment_model, jpeg))
+                                  lambda jpeg: rate_outfit(openai_client, settings.roast_model if level["v"] else settings.compliment_model,
+                                                          jpeg, roast=level["v"]))
 
         async def act_sad() -> None:
             await comp_ref[0].act_sad()
@@ -213,9 +241,11 @@ async def run_complimenter(settings: Settings) -> None:
                         else "You're already dancing. Keep it short."}
             return await base_handler(name, args)
 
-        voice = RealtimeVoice(settings, mini, COMPLIMENTER_INSTRUCTIONS, tools, handle_tool,
+        voice = RealtimeVoice(settings, mini, roast_instructions(level["v"]) if roast else COMPLIMENTER_INSTRUCTIONS, tools, handle_tool,
                               noise_reduction="near_field", vad_threshold=0.7)  # a busy room: only hear people close to him
-        comp = Complimenter(None, moves, make_compliment_fn(mini, detector, openai_client, settings))
+        comp = Complimenter(None, moves, make_compliment_fn(mini, detector, openai_client, settings, roast=lambda: level["v"]),
+                            fallbacks=FALLBACK_ROASTS_BY_LEVEL[level["v"]] if roast else None,
+                            noun="roast" if roast else "compliment")
         speech = SpeechQueue(lambda text: comp.say(text, voice.say_exact))
         comp.speech = speech  # the queue speaks through comp.say, so it is made after comp
         comp_ref.append(comp)
@@ -226,7 +256,7 @@ async def run_complimenter(settings: Settings) -> None:
                 voice.set_muted(True)
             elif command == "wake":
                 voice.set_muted(False)
-                asyncio.get_running_loop().create_task(speech.put(WAKE_LINE))
+                asyncio.get_running_loop().create_task(speech.put(ROAST_WAKE_LINE if roast else WAKE_LINE))
 
         voice.on_transcript = heard
         voice.set_listening(True)
@@ -243,10 +273,47 @@ async def run_complimenter(settings: Settings) -> None:
                 await comp.handle_face(bool(found), now, can_prompt=not voice.speaking())  # room chatter doesn't block
                 await asyncio.sleep(0.25)
 
+        def set_roast_level(body: dict) -> tuple[bool, str]:
+            try:
+                new = int(body.get("level"))
+            except (TypeError, ValueError):
+                new = 0
+            if new not in ROAST_LEVELS:
+                return False, "Level must be 1, 2 or 3."
+            level["v"] = new
+            comp.fallbacks = FALLBACK_ROASTS_BY_LEVEL[new]
+            comp.recent.clear()  # fresh jokes at the new level
+            voice.update_instructions(roast_instructions(new))
+            log.info("roast level -> %d (%s)", new, ROAST_LEVELS[new])
+            return True, f"Roast level: {ROAST_LEVELS[new]}."
+
+        actions = {"compliment": lambda body: comp.compliment_now()}
+        if roast:
+            actions["roastlevel"] = set_roast_level
+
+        def extras() -> dict:
+            out = last_compliment()
+            if roast:
+                out["roast_level"] = level["v"]
+            return out
+
+        def last_compliment() -> dict:
+            last = comp.last
+            if last is None:
+                return {"last_compliment": None}
+            return {"last_compliment": {"text": last["text"], "generic": last["generic"], "manual": last["manual"],
+                                        "ago_s": round(time.monotonic() - last["at"])}}
+
+        view = LiveView(settings.mode, mini.media.get_frame, detector.detect,  # in memory only, never saved
+                        note=lambda: "quiet (say \"Reachy, wake up\")" if comp.quiet else ("dancing" if comp.dancing else None),
+                        outfit=clothing_box, extra=extras, actions=actions)
+        view_runner = await start_live_view(settings, view)
         log.info("complimenter ready")
         try:
-            await asyncio.gather(voice.run(), speech.run(), faces())
+            await asyncio.gather(voice.run(), speech.run(), faces(), view.run())
         finally:
+            if view_runner:
+                await view_runner.cleanup()
             try:
                 async with httpx.AsyncClient(timeout=3.0) as client:
                     await client.post(f"{settings.daemon_url}/api/media/tracking/disable")
@@ -259,8 +326,8 @@ async def amain() -> None:
     if settings.mode == "translator":
         await run_translator(settings)
         return
-    if settings.mode == "compliment":
-        await run_complimenter(settings)
+    if settings.mode in ("compliment", "roast"):
+        await run_complimenter(settings, roast=settings.mode == "roast")
         return
     event_text = await fetch_event_text(settings.event_url, ROOT / "data" / "event_info.md")
     extra = (ROOT / "data" / "event_extra.md")
@@ -341,17 +408,27 @@ async def amain() -> None:
         voice.on_guest_speech = heard_someone
         greeter.conversation_active = lambda: voice.active_within(10.0)
 
+        view = LiveView("greeter", mini.media.get_frame, detector.detect, phone_lock)  # in memory only, never saved
+        view_runner = await start_live_view(settings, view)
+
+        def on_scan(result: ScanResult) -> None:
+            view.note_scan(result.kind)
+            if phone_lock is not None:
+                phone_lock.note_scan()
+
         scans: asyncio.Queue[ScanResult] = asyncio.Queue()
         runner = await start_server(make_app(scans, ROOT / "logs" / "scanner-debug.log"), settings.server_port)
         log.info("greeter ready on http://127.0.0.1:%d", settings.server_port)
         try:
             await asyncio.gather(
                 voice.run(), speech.run(), face_loop(settings, greeter, presence),
-                scan_loop(scans, greeter, on_scan=phone_lock.note_scan if phone_lock else None),
+                scan_loop(scans, greeter, on_scan=on_scan), view.run(),
                 *([phone_lock.run()] if phone_lock else []),
             )
         finally:
             await runner.cleanup()
+            if view_runner:
+                await view_runner.cleanup()
             # Leave the robot still: stop the daemon's head tracking we turned on at startup.
             try:
                 async with httpx.AsyncClient(timeout=3.0) as client:

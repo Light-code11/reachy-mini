@@ -34,3 +34,13 @@ def test_unknown_mode_is_rejected():
 def test_compliment_mode():
     from greeter.config import load_settings
     assert load_settings({"OPENAI_API_KEY": "sk-x", "REACHY_MODE": "Compliment"}).mode == "compliment"
+
+
+def test_roast_mode():
+    assert load_settings({"OPENAI_API_KEY": "sk-x", "REACHY_MODE": "roast"}).mode == "roast"
+
+
+def test_roast_level_defaults_to_savage_and_is_clamped():
+    assert load_settings({"OPENAI_API_KEY": "sk-x"}).roast_level == 3
+    assert load_settings({"OPENAI_API_KEY": "sk-x", "ROAST_LEVEL": "2"}).roast_level == 2
+    assert load_settings({"OPENAI_API_KEY": "sk-x", "ROAST_LEVEL": "7"}).roast_level == 3

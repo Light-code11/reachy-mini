@@ -12,12 +12,12 @@
     :root{color-scheme:dark;--bg:#0F172A;--paper:#1B2336;--paper-2:#272F42;--ink:#F8FAFC;--muted:#B2BDCE;--line:#475569;--green:#22C55E;--green-dark:#0F172A;--red:#EF4444;--terminal:#0B1120;--terminal-text:#F8FAFC;font:16px/1.5 "Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-width:320px}.app{max-width:1160px;margin:0 auto;padding:0 36px 42px}.topbar{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-weight:550;letter-spacing:-.03em}.brand-mark{display:grid;place-items:center;width:42px;height:34px;overflow:hidden}.brand-mark img{display:block;width:42px;height:34px;object-fit:contain}.top-right{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}.status-led{width:8px;height:8px;background:var(--red);border-radius:50%}.top-right[data-state="ready"] .status-led{background:var(--green)}
     main{padding-top:32px}.heading{display:grid;grid-template-columns:170px minmax(0,1fr) auto;align-items:center;gap:24px;margin-bottom:30px;padding:18px 24px;background:linear-gradient(110deg,#1B2336 0%,#202B40 100%);border:1px solid #39465D;border-radius:18px;min-height:180px}.hero-logo{width:160px;height:112px;object-fit:contain;filter:drop-shadow(0 10px 22px #0005)}.eyebrow{color:#A5CBB0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}h1{font-size:clamp(28px,3.8vw,40px);line-height:1.12;letter-spacing:-.05em;font-weight:600;margin:0}.lede{color:var(--muted);margin-top:9px;max-width:480px}.connection-button{background:transparent;color:var(--ink);border:1px solid #607089;border-radius:9px;min-height:44px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;transition:background-color .2s ease,border-color .2s ease}.connection-button:hover{background:var(--paper)}
-    .main-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:18px}.workbench,.readiness{background:var(--paper);border:1px solid var(--line);border-radius:15px}.workbench{padding:22px 24px 20px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}.section-head h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}.small-label{color:var(--muted);font-size:13px}.mode-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mode{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);border-radius:12px;min-height:80px;padding:12px 14px;font:inherit;font-size:14px;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,transform .2s ease}.mode:hover{transform:translateY(-1px);border-color:#789086}.mode[aria-pressed="true"]{background:#263C38;border-color:#6EAA8A;box-shadow:inset 0 0 0 1px #6EAA8A}.mode-title{font-weight:600}.mode-detail{color:var(--muted);font-size:12px;line-height:1.35}.mode:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}.mode-desc{min-height:26px;margin-top:13px;color:var(--muted);font-size:14px}.divider{height:1px;background:var(--line);margin:18px 0}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.button{border:1px solid var(--line);border-radius:8px;min-height:44px;padding:9px 16px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:filter .2s ease}.button:disabled{opacity:.55;cursor:not-allowed}.button.primary{background:var(--green);border-color:var(--green);color:var(--green-dark);font-weight:600}.button.stop{margin-left:auto;color:var(--red)}.button:not(:disabled):hover{filter:brightness(.96)}.hint{font-size:13px;color:var(--muted);margin-top:12px}
+    .main-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:18px}.workbench,.readiness{background:var(--paper);border:1px solid var(--line);border-radius:15px}.workbench{padding:22px 24px 20px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}.section-head h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}.small-label{color:var(--muted);font-size:13px}.mode-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.mode{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);border-radius:12px;min-height:80px;padding:12px 14px;font:inherit;font-size:14px;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,transform .2s ease}.mode:hover{transform:translateY(-1px);border-color:#789086}.mode[aria-pressed="true"]{background:#263C38;border-color:#6EAA8A;box-shadow:inset 0 0 0 1px #6EAA8A}.mode-title{font-weight:600}.mode-detail{color:var(--muted);font-size:12px;line-height:1.35}.mode:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}.mode-desc{min-height:26px;margin-top:13px;color:var(--muted);font-size:14px}.divider{height:1px;background:var(--line);margin:18px 0}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.button{border:1px solid var(--line);border-radius:8px;min-height:44px;padding:9px 16px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:filter .2s ease}.button:disabled{opacity:.55;cursor:not-allowed}.button.primary{background:var(--green);border-color:var(--green);color:var(--green-dark);font-weight:600}.button.stop{margin-left:auto;color:var(--red)}.button:not(:disabled):hover{filter:brightness(.96)}.hint{font-size:13px;color:var(--muted);margin-top:12px}
     .readiness{padding:22px 21px}.readiness h2{font-size:15px;font-weight:550;margin:0 0 5px}.check-caption{color:var(--muted);font-size:13px;margin-bottom:12px}.check{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.check .value{display:flex;align-items:center;gap:7px;color:var(--muted);font:12px "Fira Code",monospace}.check .value::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.value.wait{color:var(--muted)}.value.fail{color:#FF8A80}.value.ok{color:var(--green)}
     .console{margin-top:19px;background:var(--terminal);border-radius:12px;color:var(--terminal-text);overflow:hidden}.console-top{height:46px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff1c;color:#B2BDCE;font:12px "Fira Code",monospace;letter-spacing:.04em;text-transform:uppercase}.console-top button{border:0;background:transparent;color:#B2BDCE;font:inherit;letter-spacing:0;text-transform:none;cursor:pointer;padding:7px 9px;min-height:40px}.console-top button:hover{color:#fff}.console-content{padding:13px 17px 15px}.log{height:72px;overflow:auto;font:12px/1.65 "Fira Code",ui-monospace,Consolas,monospace;color:#d4ddd5}.log-line{white-space:pre-wrap}.prompt{color:#86EFAC}.response{color:#B2BDCE}.error{color:#FF8A80}.command-form{display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff1c;padding-top:12px;margin-top:10px;font:13px "Fira Code",ui-monospace,Consolas,monospace}.command-form label{color:#86EFAC;white-space:nowrap}.command-form input{border:0;outline:none;min-width:0;flex:1;background:transparent;color:#f1f5f1;font:inherit}.command-form input::placeholder{color:#B2BDCE}.send{border:1px solid #ffffff32;border-radius:6px;background:#ffffff0d;color:#e4ebe5;padding:5px 11px;min-height:40px;font:inherit;cursor:pointer}.send:hover{background:#ffffff1c}.examples{color:#B2BDCE;font:12px/1.5 "Fira Code",ui-monospace,Consolas,monospace;margin-top:9px}
     .footer{display:flex;justify-content:space-between;gap:14px;margin-top:15px;color:var(--muted);font-size:12px}.footer a{color:inherit;text-decoration:none}.footer a:hover{text-decoration:underline}
     .app{padding:0 14px 25px}.topbar{height:60px}.top-right{font-size:12px}main{padding-top:24px}.heading{grid-template-columns:74px minmax(0,1fr);gap:12px;padding:15px}.hero-logo{width:74px;height:74px}.heading h1{font-size:27px}.connection-button{grid-column:1/-1;justify-self:start}.main-grid{grid-template-columns:1fr}.mode-list{grid-template-columns:1fr}.mode{min-height:64px}.section-head{align-items:flex-start;flex-direction:column;gap:4px}.workbench,.readiness{padding:19px}.button.stop{margin-left:0}.console-content{padding:12px}.footer{flex-direction:column}
-    @media(min-width:521px){.app{padding:0 20px 32px}.topbar{height:66px}.heading{grid-template-columns:116px minmax(0,1fr);gap:16px;padding:18px}.hero-logo{width:112px;height:90px}.heading h1{font-size:clamp(30px,4vw,40px)}.connection-button{grid-column:2}.mode-list{grid-template-columns:repeat(3,minmax(0,1fr))}.mode{min-height:80px}.section-head{align-items:center;flex-direction:row;gap:12px}.workbench{padding:22px 24px 20px}.readiness{padding:22px 21px}.button.stop{margin-left:auto}.footer{flex-direction:row}}
+    @media(min-width:521px){.app{padding:0 20px 32px}.topbar{height:66px}.heading{grid-template-columns:116px minmax(0,1fr);gap:16px;padding:18px}.hero-logo{width:112px;height:90px}.heading h1{font-size:clamp(30px,4vw,40px)}.connection-button{grid-column:2}.mode-list{grid-template-columns:repeat(4,minmax(0,1fr))}.mode{min-height:80px}.section-head{align-items:center;flex-direction:row;gap:12px}.workbench{padding:22px 24px 20px}.readiness{padding:22px 21px}.button.stop{margin-left:auto}.footer{flex-direction:row}}
     @media(min-width:761px){.app{padding:0 36px 42px}.topbar{height:70px}main{padding-top:32px}.heading{grid-template-columns:170px minmax(0,1fr) auto;gap:24px;padding:18px 24px;min-height:180px}.hero-logo{width:160px;height:112px}.main-grid{grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:18px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
     /* Reachy Field Desk: editorial product page, grounded in Reachy's own silhouette and orange joints. */
@@ -137,7 +137,7 @@
       .main-grid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:4px 0}
       .workbench{padding:2px 0}.readiness{border:0;border-top:1px solid var(--line);padding:6px 0 0}
       .section-head{flex-direction:row;align-items:center;margin-bottom:6px}.section-head h2,.readiness h2{font-size:10px}.section-head .small-label{display:block;font-size:10px}
-      .mode-list{grid-template-columns:repeat(3,minmax(0,1fr))}.mode{min-height:48px;padding:5px 7px}.mode+.mode{border-top:0;border-left:1px solid var(--line);padding-left:7px}.mode-title{font-size:12px}.mode-detail{font-size:10px}.mode[aria-pressed="true"]:after{right:0}
+      .mode-list{grid-template-columns:repeat(4,minmax(0,1fr))}.mode{min-height:48px;padding:5px 7px}.mode+.mode{border-top:0;border-left:1px solid var(--line);padding-left:7px}.mode-title{font-size:12px}.mode-detail{font-size:10px}.mode[aria-pressed="true"]:after{right:0}
       .mode-desc{font-size:11px;min-height:18px;margin:5px 0}.divider{margin:6px 0}.actions{gap:7px}.button{min-height:36px;padding:5px 11px;font-size:12px}.hint{font-size:10px;margin-top:4px}
       .check-caption{display:none}.readiness{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;column-gap:12px}.readiness h2{grid-column:1/-1;margin:0}.readiness .check{display:grid;width:auto;padding:5px 0;font-size:10px;grid-template-columns:1fr auto}.readiness .check:nth-of-type(2){border-top:0}
       .console-top{height:32px;min-height:32px;font-size:10px}.console-content{padding:5px 10px}.log{font-size:10px}.command-form{font-size:11px}.command-form input{font-size:11px}.send{min-height:32px}.examples{font-size:9px}
@@ -192,6 +192,41 @@
       .service-list > div { flex-wrap: wrap; gap: 0 5px; padding-block: 3px; font-size: 12px; }
       .service-list dd { font-size: 11px; }
     }
+    /* Live control (served by ./scripts/desk.sh): what Reachy sees, in place of the headline. */
+    .camera-view{grid-column:1;grid-row:1/3;align-self:stretch;min-height:0;margin:0;display:flex;flex-direction:column;gap:7px;padding:4px 0;z-index:1}
+    .camera-view[hidden],.hero-copy[hidden],.connection-button[hidden]{display:none}
+    .camera-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#c85a30;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+    .camera-head span:last-child{color:var(--muted);letter-spacing:.04em;text-transform:none}
+    .camera-frame{position:relative;flex:1;min-height:0;background:#20211f;border-radius:2px;overflow:hidden;display:grid;place-items:center;color:#c9c9c2;font-size:13px}
+    .camera-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .camera-status{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;color:#555651}
+    .camera-status .look{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:600}
+    .camera-status .look::before{content:"";width:8px;height:8px;border-radius:50%;background:#9a9a94}
+    .camera-status .look[data-look="at_someone"]::before{background:#d96735;box-shadow:0 0 0 4px #d9673533}
+    .camera-status .look[data-look="sees_someone"]::before{background:#e8a27f}
+    .camera-status .phone{color:#456649;font-weight:600}
+    .service-list dd.ok{color:#4d815c}.service-list dd.fail{color:#b84e3a}
+    .transcript-link{color:#b94e26}
+    .camera-status .outfit[data-ok="true"]{color:#9a6a00;font-weight:600}
+    .camera-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#555651}
+    .camera-actions[hidden]{display:none}
+    .camera-actions .button{min-height:36px;padding:6px 14px}
+    .roast-level{display:inline-flex;border:1px solid #b8b7b1;border-radius:2px;overflow:hidden}
+    .roast-level[hidden]{display:none}
+    .roast-level button{border:0;background:transparent;font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;color:var(--ink);min-height:36px}
+    .roast-level button+button{border-left:1px solid #b8b7b1}
+    .roast-level button[aria-pressed="true"]{background:#20211f;color:#fff}
+    .said{flex:1;min-width:200px;color:var(--ink)}.said q{font-style:italic}.said small{color:var(--muted);margin-left:6px}
+    /* While Reachy runs, his camera gets the full width at its real 16:9 shape; the page scrolls instead of squeezing it. */
+    .app.live-view{height:auto}
+    main.live-view{grid-template-rows:auto auto minmax(170px,auto) 15px}
+    .heading.live-view{height:auto;grid-template-columns:minmax(0,1fr) 190px;align-items:start}
+    .heading.live-view .camera-view{grid-row:1/3}
+    .heading.live-view .camera-frame{flex:none;width:100%;aspect-ratio:16/9}
+    .heading.live-view .robot-art{height:260px;align-self:start}
+    main.live-view .console .log{min-height:110px}
+    @media(max-width:760px){.heading.live-view{grid-template-columns:1fr}.heading.live-view .robot-art{display:none}.heading.live-view .camera-view{max-height:none}}
+    @media(max-width:760px){.camera-view{grid-row:1;max-height:230px}.camera-status{font-size:11px}}
   </style>
 </head>
 <body>
@@ -292,6 +327,12 @@
           </figcaption>
         </figure>
         <div class="hero-copy"><div class="eyebrow">REACHY MINI / FIELD DESK</div><h1 id="headline">Welcome, in two languages.</h1><div class="lede" id="subhead">Pair two roles for Reachy to try in one session.</div></div>
+        <figure class="camera-view" id="cameraView" hidden>
+          <figcaption class="camera-head"><span id="cameraTitle">What Reachy sees</span><span id="cameraFaces"></span></figcaption>
+          <div class="camera-frame"><span id="cameraWait">Waiting for his camera…</span><img id="cameraImg" alt="Reachy's camera, with boxes around faces and phones"></div>
+          <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span class="outfit" id="cameraOutfit"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
+          <div class="camera-actions" id="complimentActions" hidden><button class="button primary" id="complimentButton" type="button">Give a compliment</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div>
+        </figure>
         <button class="connection-button" id="checkConnection" type="button">Mirror local Reachy</button>
       </div>
       <div class="main-grid" id="modes">
@@ -300,7 +341,7 @@
             <h2 id="modeTitle">Choose up to two modes</h2>
             <span class="small-label" id="modeCount">2 of 2 selected</span>
           </div>
-          <div class="mode-list" role="group" aria-labelledby="modeTitle" aria-describedby="modeCount"><button class="mode" type="button" data-mode="greeter" aria-pressed="true"><span class="mode-title">Greeter</span><span class="mode-detail">Welcome guests</span></button><button class="mode" type="button" data-mode="translator" aria-pressed="true"><span class="mode-title">Translator</span><span class="mode-detail">Bridge two languages</span></button><button class="mode" type="button" data-mode="compliment" aria-pressed="false"><span class="mode-title">Compliments</span><span class="mode-detail">Notice a detail</span></button></div>
+          <div class="mode-list" role="group" aria-labelledby="modeTitle" aria-describedby="modeCount"><button class="mode" type="button" data-mode="greeter" aria-pressed="true"><span class="mode-title">Greeter</span><span class="mode-detail">Welcome guests</span></button><button class="mode" type="button" data-mode="translator" aria-pressed="true"><span class="mode-title">Translator</span><span class="mode-detail">Bridge two languages</span></button><button class="mode" type="button" data-mode="compliment" aria-pressed="false"><span class="mode-title">Compliments</span><span class="mode-detail">Notice a detail</span></button><button class="mode" type="button" data-mode="roast" aria-pressed="false"><span class="mode-title">Roast</span><span class="mode-detail">Tease the outfit</span></button></div>
           <div class="mode-desc" id="modeDescription" aria-live="polite">Welcome a guest in English and Spanish.</div>
           <div class="divider"></div>
           <div class="actions"><button class="button primary" id="startButton" type="button" aria-describedby="startHint">Start preview</button><button class="button stop" id="stopButton" type="button" disabled>Stop preview</button></div>
@@ -312,10 +353,12 @@
             <span class="ready-offline" id="readyState">Offline</span>
           </header>
           <dl class="service-list">
+            <div id="usbRow" hidden><dt>USB</dt><dd id="usbStatus">Unchecked</dd></div>
+            <div id="motorsRow" hidden><dt>Motors</dt><dd id="motorsStatus">Unchecked</dd></div>
             <div><dt>Robot pose</dt><dd id="poseStatus">Disconnected</dd></div>
-            <div><dt>Camera</dt><dd>Unchecked</dd></div>
-            <div><dt>Audio</dt><dd>Unchecked</dd></div>
-            <div><dt>Voice service</dt><dd>Unchecked</dd></div>
+            <div><dt>Camera</dt><dd id="cameraStatus">Unchecked</dd></div>
+            <div><dt>Audio</dt><dd id="micStatus">Unchecked</dd></div>
+            <div><dt>Voice service</dt><dd id="voiceStatus">Unchecked</dd></div>
           </dl>
         </aside>
       </div>
@@ -328,7 +371,8 @@
     (()=>{
       const buttons = [...document.querySelectorAll('.mode[data-mode]')];
       const modeNames = buttons.map(button => button.dataset.mode);
-      const maxModes = 2;
+      let maxModes = 2;
+      let live = null; // status from ./scripts/desk.sh when the page is served by it; null = preview only
       let selected = buttons.filter(button => button.getAttribute('aria-pressed') === 'true')
         .map(button => button.dataset.mode);
       let running = false;
@@ -340,7 +384,11 @@
         compliment: ['Notice the little things.', 'Offer a guest a friendly compliment.'],
         'greeter+translator': ['Welcome, in two languages.', 'Welcome a guest in English and Spanish.'],
         'greeter+compliment': ['A personal welcome.', 'Greet a visitor and offer a compliment in the same reply.'],
-        'translator+compliment': ['Kind words travel.', 'Offer a compliment and translate it into Spanish.']
+        'translator+compliment': ['Kind words travel.', 'Offer a compliment and translate it into Spanish.'],
+        roast: ['No outfit is safe.', 'A friendly roast of what a guest is wearing.'],
+        'greeter+roast': ['Welcome, with a wink.', 'Greet a visitor and tease their outfit.'],
+        'translator+roast': ['Jokes travel too.', 'Roast an outfit and translate it into Spanish.'],
+        'compliment+roast': ['Sweet, then salty.', 'A compliment, then a playful roast.']
       };
       const sampleLines = {
         greeter: [
@@ -350,6 +398,10 @@
         compliment: [
           ['I like the robot pin on your badge.', 'Me gusta el pin de robot que llevas en la credencial.'],
           ['That was a thoughtful question.', 'Has hecho una pregunta muy interesante.']
+        ],
+        roast: [
+          ['Bold choice wearing a conference lanyard as your main accessory.', 'Qué valiente: el cordón de la conferencia como accesorio principal.'],
+          ['That hoodie says ready for a demo, or a nap.', 'Esa sudadera dice lista para una demo, o para una siesta.']
         ],
         translator: [
           ['Where is the demo room?', '¿Dónde está la sala de demostraciones?'],
@@ -362,14 +414,19 @@
       const connection = createPoseConnection(viewer, (state, message) => {
         const live = state === 'live';
         const connecting = state === 'connecting';
-        $('topStatus').dataset.state = live ? 'ready' : 'offline';
-        $('topStatusText').textContent = live ? 'Live · pose mirror' : connecting ? 'Connecting…' : 'Offline · demo motion';
-        $('readyState').textContent = live ? 'Pose only' : connecting ? 'Connecting' : 'Offline';
-        $('readyState').dataset.live = String(live);
+        if (!desk) {
+          $('topStatus').dataset.state = live ? 'ready' : 'offline';
+          $('topStatusText').textContent = live ? 'Live · pose mirror' : connecting ? 'Connecting…' : 'Offline · demo motion';
+        }
+        if (!desk) {
+          $('readyState').textContent = live ? 'Pose only' : connecting ? 'Connecting' : 'Offline';
+          $('readyState').dataset.live = String(live);
+        }
         $('poseStatus').textContent = live ? 'Receiving' : connecting ? 'Connecting' : 'Disconnected';
         $('checkConnection').textContent = live ? 'Disconnect mirror' : connecting ? 'Cancel connection' : 'Mirror local Reachy';
-        print(message);
+        if (!desk || state !== 'connecting') print(message);
       });
+      let desk = false; // true once ./scripts/desk.sh answers
 
       function selectedLabel() {
         return buttons.filter(button => selected.includes(button.dataset.mode))
@@ -377,6 +434,7 @@
       }
 
       function renderModes() {
+        if (desk) return renderLive();
         const [headline, description] = roleCopy[selected.join('+')];
         buttons.forEach(button => button.setAttribute('aria-pressed', String(selected.includes(button.dataset.mode))));
         $('headline').textContent = headline;
@@ -401,7 +459,15 @@
 
       function applyModes(requested) {
         if (requested.some(mode => !modeNames.includes(mode))) {
-          return print('Choose greeter, translator or compliment.', 'error');
+          return print('Choose greeter, translator, compliment or roast.', 'error');
+        }
+        if (desk) {
+          if (reachyActive()) return print('Stop Reachy first, then choose another mode.', 'error');
+          if (!requested.length) return; // keep one mode chosen
+          if (requested.length > 1) requested = requested.slice(-1); // the real Reachy runs one mode at a time
+          selected = modeNames.filter(mode => requested.includes(mode));
+          renderModes();
+          return print('Selected mode: ' + selectedLabel());
         }
         const next = modeNames.filter(mode => requested.includes(mode));
         if (next.length > maxModes) {
@@ -428,6 +494,13 @@
         const c = raw.trim().toLowerCase();
         if (!c) return;
         print(`reachy › ${raw}`, 'prompt');
+        if (desk) {
+          if (c === 'help') return print('Pick a mode: mode greeter | mode compliment | mode roast | mode translator. Then start or stop. status shows his checks.');
+          if (c === 'start') return liveStart();
+          if (c === 'stop') return liveStop();
+          if (c === 'status') return print(liveSummary());
+          if (c === 'sample') return print('sample is for the offline preview. Start Reachy to see the real thing.', 'error');
+        }
         if (c === 'help') return print('Set one or two roles: mode greeter translator. Names: greeter, translator, compliment. Clear with mode none. Preview: start, sample, stop. Inspect with status.');
         if (c === 'status') {
           const source = connection.connected ? 'live pose mirror' : 'offline demo';
@@ -465,6 +538,181 @@
       $('clearConsole').addEventListener('click',()=>{log.replaceChildren();print('Console cleared.')});
       $('checkConnection').addEventListener('click', connection.toggle);
       $('startButton').addEventListener('click',()=>command('start'));$('stopButton').addEventListener('click',()=>command('stop'));
+
+      // ---- Live control: only when this page is served by ./scripts/desk.sh (http://127.0.0.1:8790) ----
+      const MODE_NAMES = { greeter: 'Greeter (check-in)', compliment: 'Compliments', roast: 'Roast', translator: 'Translator' };
+      const LOOK_TEXT = { at_someone: 'Looking at someone', sees_someone: 'Sees someone · turning to them', nobody: 'Nobody in view' };
+      const CHECK_TEXT = { ok: 'OK', fail: 'Failed', wait: 'Checking…' };
+      let printed = { run: -1, count: 0 }, mirrorTriedAt = 0, viewOn = false, visionTimer = null;
+      const reachyActive = () => !!live && (live.running || live.starting || live.ready || live.busy);
+      const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+        .then(r => r.json()).catch(() => ({ ok: false, message: 'The desk server is not responding. Is ./scripts/desk.sh still open?' }));
+
+      function liveSummary() {
+        if (!live) return 'Desk server offline.';
+        const state = live.busy ? 'stopping' : live.starting ? 'starting' : live.ready ? 'running' : live.running ? 'running (started from a terminal)' : 'stopped';
+        return `Reachy: ${state}${live.mode ? ' · ' + MODE_NAMES[live.mode] : ''} · USB ${live.usb ? 'connected' : 'not connected'}.`;
+      }
+      async function liveStart() {
+        if (!selected.length) return print('Choose a mode first.', 'error');
+        if (!live.usb) return print("Reachy's USB isn't connected. Plug him in and switch his power on.", 'error');
+        print(`Starting Reachy in ${MODE_NAMES[selected[0]]} mode. The first start after a reboot can take a few minutes.`);
+        const r = await post('/start', { mode: selected[0] });
+        if (!r.ok) print(r.message || 'Could not start.', 'error');
+        poll();
+      }
+      async function liveStop() {
+        print('Stopping Reachy…');
+        const r = await post('/stop');
+        print(r.message || (r.ok ? 'Stopped.' : 'Could not stop.'), r.ok ? 'response' : 'error');
+        poll();
+      }
+      function setCheck(id, state, idle) {
+        const el = $(id);
+        el.className = state === 'ok' ? 'ok' : state === 'fail' ? 'fail' : '';
+        el.textContent = state ? CHECK_TEXT[state] : idle;
+      }
+      function renderLive() {
+        const s = live, active = reachyActive();
+        const mode = selected[0];
+        $('modeTitle').textContent = 'Choose a mode';
+        $('modeCount').textContent = active ? (s.ready || s.running ? 'running' : 'starting') : 'one at a time';
+        buttons.forEach(b => { b.setAttribute('aria-pressed', String(selected.includes(b.dataset.mode))); b.disabled = active; });
+        const [headline, description] = roleCopy[mode || ''];
+        $('headline').textContent = headline;
+        $('modeDescription').textContent = mode === 'greeter'
+          ? 'Checks guests in from their Luma QR code and welcomes them by name. Needs the Luma scanner tab open.'
+          : mode === 'compliment' ? 'Compliments everyone who walks up. "Reachy, be quiet" / "wake up" / "do a dance".'
+          : mode === 'roast' ? 'A friendly roast of each guest\'s outfit (clothes only). "Reachy, be quiet" / "wake up" / "do a dance".'
+          : mode === 'translator' ? 'Relays between two people on his left and right, with a live transcript.' : description;
+        $('subhead').textContent = active ? 'His camera is on the left: boxes show who he sees and any phone held up.' : 'Start Reachy in one mode. While he runs, his camera shows here.';
+        $('startButton').textContent = 'Start Reachy';
+        $('stopButton').textContent = 'Stop Reachy';
+        $('startButton').disabled = active || !mode || !s.usb;
+        $('stopButton').disabled = s.busy || !(s.running || s.starting || s.ready);
+        const hint = $('startHint');
+        hint.replaceChildren();
+        if (s.transcript_url && s.ready) {
+          hint.append('Live transcript: ');
+          const a = Object.assign(document.createElement('a'), { href: s.transcript_url, target: '_blank', rel: 'noopener', className: 'transcript-link', textContent: s.transcript_url });
+          hint.append(a);
+        } else {
+          hint.textContent = !s.usb && !active ? "Plug in Reachy's USB and switch him on. This page notices by itself."
+            : s.starting ? 'Starting… the first start after a reboot can take a few minutes.'
+            : s.ready || s.running ? 'Running. Stop him here before you power him off.'
+            : 'Ready to start.';
+        }
+        const state = s.busy ? 'Stopping…' : s.starting ? `Starting · ${MODE_NAMES[s.mode] || ''}` : s.ready ? `Running · ${MODE_NAMES[s.mode]}` : s.running ? 'Running' : s.usb ? 'Stopped · USB connected' : 'Stopped · USB not connected';
+        $('topStatus').dataset.state = (s.ready || s.running) ? 'ready' : 'offline';
+        $('topStatusText').textContent = state;
+        $('sessionLabel').textContent = s.ready || s.running ? `Reachy running${s.mode ? ' · ' + MODE_NAMES[s.mode] : ''}` : 'Reachy stopped';
+        $('readyState').textContent = s.ready || s.running ? 'Live' : s.starting ? 'Checking' : 'Stopped';
+        $('readyState').dataset.live = String(!!(s.ready || s.running));
+        const c = s.checks || {};
+        setCheck('usbStatus', s.usb ? 'ok' : 'fail', '');
+        $('usbStatus').textContent = s.usb ? 'Connected' : 'Not connected';
+        setCheck('motorsStatus', c.motors, 'Not started');
+        setCheck('cameraStatus', c.camera, 'Not started');
+        setCheck('micStatus', c.mic, 'Not started');
+        setCheck('voiceStatus', c.voice, 'Not started');
+      }
+      function printOutput(s) {
+        if (s.run !== printed.run) printed = { run: s.run, count: Math.max(0, s.line_count - s.lines.length) };
+        const first = s.line_count - s.lines.length;
+        for (let i = Math.max(printed.count, first); i < s.line_count; i++) {
+          const line = s.lines[i - first];
+          if (line.trim()) print(line.trim(), line.includes('✘') ? 'error' : 'response');
+        }
+        printed.count = s.line_count;
+      }
+      async function poll() {
+        let s;
+        try { s = await (await fetch('/status', { cache: 'no-store' })).json(); }
+        catch { if (desk) { $('topStatusText').textContent = 'Desk server offline'; $('topStatus').dataset.state = 'offline'; } return; }
+        if (!desk) enterLive(s);
+        const wasActive = reachyActive();
+        live = s;
+        if (s.mode && !selected.includes(s.mode)) selected = [s.mode];
+        printOutput(s);
+        renderModes();
+        const on = s.ready || s.running;
+        if (on && !connection.active && Date.now() - mirrorTriedAt > 15000) { mirrorTriedAt = Date.now(); connection.toggle(); }
+        if (!on && wasActive && connection.active) connection.toggle();
+        setView(on);
+      }
+      function enterLive(s) {
+        desk = true; maxModes = 1;
+        selected = [s.mode || selected.find(m => m === 'greeter') || 'greeter'];
+        printed = { run: s.run, count: s.line_count };
+        $('usbRow').hidden = false; $('motorsRow').hidden = false;
+        $('commandInput').placeholder = 'Try: start, stop, status, mode compliment';
+        document.querySelector('.examples').textContent = 'mode greeter | compliment | roast | translator  ·  start  ·  stop  ·  status';
+        print('Connected to Reachy on this Mac. Choose a mode and press Start Reachy.');
+      }
+
+      // His camera, with face and phone boxes, from his app at :8781 (only while he's running).
+      function setView(on) {
+        if (on === viewOn) return;
+        viewOn = on;
+        $('cameraView').hidden = !on;
+        document.querySelector('main').classList.toggle('live-view', on);
+        document.querySelector('.heading').classList.toggle('live-view', on);
+        document.querySelector('.app').classList.toggle('live-view', on);
+        document.querySelector('.hero-copy').hidden = on;
+        $('checkConnection').hidden = on;
+        clearInterval(visionTimer);
+        if (on) { vision(); visionTimer = setInterval(vision, 1000); }
+        else { $('cameraImg').removeAttribute('src'); $('cameraWait').hidden = false; }
+      }
+      async function vision() {
+        const base = (live && live.view_url) || 'http://127.0.0.1:8781';
+        let v;
+        try { v = await (await fetch(base + '/vision', { cache: 'no-store' })).json(); }
+        catch { $('cameraWait').textContent = "Waiting for Reachy's app…"; $('cameraWait').hidden = false; $('cameraImg').removeAttribute('src'); return; }
+        const img = $('cameraImg');
+        if (!img.getAttribute('src')) img.src = base + '/camera.mjpg?t=' + Date.now();
+        $('cameraWait').hidden = v.camera;
+        $('cameraWait').textContent = 'Waiting for his camera…';
+        if (v.mode && !selected.includes(v.mode) && !(live && live.mode)) { selected = [v.mode]; renderModes(); }
+        $('cameraTitle').textContent = v.mode === 'greeter' ? 'Check-in camera · hold the QR code here' : 'What Reachy sees';
+        $('cameraFaces').textContent = v.faces === 1 ? '1 face' : `${v.faces} faces`;
+        $('cameraLook').textContent = LOOK_TEXT[v.looking] || '';
+        $('cameraLook').dataset.look = v.looking;
+        $('cameraPhone').textContent = v.phone ? 'Phone held up · keeping it centred' : (v.mode === 'greeter' && !v.phone_lock ? 'Phone tracking off (run ./scripts/get_phone_model.sh)' : '');
+        $('cameraScan').textContent = v.last_scan ? `Last scan: ${v.last_scan.text} · ${v.last_scan.ago_s} s ago` : (v.mode === 'greeter' ? 'No scans yet' : '');
+        $('cameraNote').textContent = v.note ? 'Reachy is ' + v.note : '';
+        $('cameraOutfit').textContent = v.outfit === true ? (v.mode === 'roast' ? 'Outfit in view (amber box: what he roasts)' : 'Outfit in view (amber box)') : v.outfit === false && v.faces ? "Can't see an outfit yet: step back a little" : '';
+        $('cameraOutfit').dataset.ok = String(v.outfit === true);
+        const canCompliment = (v.actions || []).includes('compliment');
+        $('complimentActions').hidden = !canCompliment;
+        const roasting = v.mode === 'roast';
+        $('complimentButton').textContent = roasting ? 'Roast them' : 'Give a compliment';
+        $('roastLevel').hidden = !v.roast_level;
+        document.querySelectorAll('#roastLevel [data-level]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.level) === v.roast_level)));
+        if (canCompliment) {
+          const said = $('cameraSaid'), last = v.last_compliment;
+          said.replaceChildren();
+          if (last) {
+            said.append('Last: ', Object.assign(document.createElement('q'), { textContent: last.text }));
+            said.append(Object.assign(document.createElement('small'), { textContent: `${last.ago_s} s ago${last.manual ? ' · from this button' : ''}${last.generic ? ' · general line (no outfit seen)' : ''}` }));
+          } else said.textContent = roasting ? 'No roasts yet.' : 'No compliments yet.';
+        }
+      }
+      $('cameraImg').addEventListener('error', () => { $('cameraImg').removeAttribute('src'); });
+      document.querySelectorAll('#roastLevel [data-level]').forEach(b => b.addEventListener('click', async () => {
+        const r = await post('/action/roastlevel', { level: Number(b.dataset.level) });
+        print(r.message || (r.ok ? 'Done.' : 'Could not change the level.'), r.ok ? 'response' : 'error');
+        vision();
+      }));
+      $('complimentButton').addEventListener('click', async () => {
+        const b = $('complimentButton');
+        b.disabled = true;
+        const r = await post('/action/compliment');
+        print(r.ok ? (r.message || 'On it.') : (r.message || 'Could not do that.'), r.ok ? 'response' : 'error');
+        setTimeout(() => { b.disabled = false; }, 2000);
+      });
+
+      if (location.protocol.startsWith('http')) { poll(); setInterval(poll, 1500); }
       window.addEventListener('online',()=>print('Browser network restored. Retry the connection check.'));window.addEventListener('offline',()=>print('Browser is offline.','error'));
     })();
   </script>

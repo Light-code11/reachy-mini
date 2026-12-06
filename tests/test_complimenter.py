@@ -157,3 +157,36 @@ async def test_voice_model_can_start_a_dance_but_never_two_at_once():
     assert c.start_dance("tool") is True
     await c.drain()
     assert moves.calls == ["dance", "dance"]
+
+
+async def test_field_desk_button_compliments_now_and_records_it():
+    c, speech, _ = make()
+    ok, _ = c.compliment_now()
+    assert ok
+    assert c.compliment_now()[0] is False  # already working on one
+    await c.drain()
+    assert speech.lines == ["Love that green jacket!"]
+    assert c.last["text"] == "Love that green jacket!" and c.last["manual"] and not c.last["generic"]
+
+
+async def test_button_respects_quiet_and_falls_back_when_no_outfit():
+    c, speech, _ = make(compliment=None)
+    c.quiet = True
+    ok, msg = c.compliment_now()
+    assert not ok and "wake up" in msg
+    c.quiet = False
+    assert c.compliment_now()[0]
+    await c.drain()
+    assert speech.lines == [FALLBACK_COMPLIMENTS[0]] and c.last["generic"]
+
+
+async def test_roast_mode_uses_roast_fallbacks_and_wording():
+    from greeter.complimenter import FALLBACK_ROASTS, Complimenter
+    async def get(avoid=None): return None
+    speech = Speech()
+    c = Complimenter(speech, Moves(), get, fallbacks=FALLBACK_ROASTS, noun="roast")
+    ok, msg = c.compliment_now()
+    assert ok and msg == "Roasting now."
+    assert "roast" in c.compliment_now()[1]
+    await c.drain()
+    assert speech.lines == [FALLBACK_ROASTS[0]]

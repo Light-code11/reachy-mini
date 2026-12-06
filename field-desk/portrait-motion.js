@@ -235,5 +235,5 @@ function createPoseConnection(viewer, onStatus) {
       if (socket === current) close(connected ? 'Pose stream disconnected. Showing demo motion.' : unavailable);
     };
   }
-  return { toggle, get connected() { return connected; } };
+  return { toggle, get connected() { return connected; }, get active() { return socket !== null; } };
 }
