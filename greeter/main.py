@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import random
 import signal
 import time
 from pathlib import Path
@@ -18,7 +19,7 @@ from reachy_mini.vision.face_detector import FaceDetector
 from greeter.arrival import ArrivalPrompter
 from greeter.checkin import CheckinGate, ScanResult
 from greeter.complimenter import (DANCE_TOOL, FALLBACK_ROASTS_BY_LEVEL, INSTRUCTIONS as COMPLIMENTER_INSTRUCTIONS,
-                                  ROAST_WAKE_LINE, WAKE_LINE, Complimenter, roast_instructions)
+                                  ROAST_WAKE_LINE, WAKE_LINE, Complimenter, mix_instructions, roast_instructions)
 from greeter.compliment import ROAST_LEVELS, clothing_box, crop_below_face, rate_outfit, suggest_compliment
 from greeter.config import Settings, load_settings
 from greeter.event_info import build_instructions, fetch_event_text
@@ -189,9 +190,9 @@ async def run_translator(settings: Settings) -> None:
                 log.warning("could not disable head tracking on exit")
 
 
-def make_compliment_fn(mini, detector, openai_client, settings: Settings, roast: Callable[[], int] = lambda: 0):
-    """roast() is 0 for compliments, or the current roast level (1-3)."""
-    async def get_compliment(avoid: list[str] | None = None) -> str | None:
+def make_compliment_fn(mini, detector, openai_client, settings: Settings, roast_level: Callable[[], int] = lambda: 3):
+    """get_compliment(avoid, kind): kind "roast" roasts at roast_level() (1-3); anything else compliments."""
+    async def get_compliment(avoid: list[str] | None = None, kind: str = "compliment") -> str | None:
         frame = mini.media.get_frame()  # in memory only, never saved
         if frame is None:
             log.info("compliment: no camera frame")
@@ -201,20 +202,25 @@ def make_compliment_fn(mini, detector, openai_client, settings: Settings, roast:
             log.info("compliment: no face found or too little clothing in view; nothing sent")
             return None
         ok, jpeg = cv2.imencode(".jpg", crop, [cv2.IMWRITE_JPEG_QUALITY, 80])
-        level = roast()
+        level = roast_level() if kind == "roast" else 0
         model = settings.roast_model if level else settings.compliment_model
         return await suggest_compliment(openai_client, model, jpeg.tobytes(), avoid=avoid,
                                         roast=level) if ok else None
     return get_compliment
 
 
-async def run_complimenter(settings: Settings, roast: bool = False) -> None:
-    """Compliment mode: compliment everyone who walks up; 'be quiet' silences him until 'wake up'.
+async def run_complimenter(settings: Settings, style: str = "compliment") -> None:
+    """Compliment everyone who walks up; 'be quiet' silences him until 'wake up'. style is the mode:
 
-    roast=True is roast mode: the same, but he roasts their outfit (clothes only) instead, at a level from
-    ROAST_LEVEL in .env that the Field Desk can change while he runs.
+    compliment  compliments
+    roast       roasts their outfit (clothes only), at ROAST_LEVEL; the Field Desk can change the level live
+    mix         a random pick of compliment or roast for each person
+    operator    like mix, but only when the operator presses Give a compliment / Roast them on the Field Desk
     """
-    level = {"v": settings.roast_level if roast else 0}
+    roast = style == "roast"
+    both = style in ("mix", "operator")
+    level = {"v": settings.roast_level}
+    rate_kind = {"v": "roast" if roast else "compliment"}
     with ReachyMini() as mini:
         async with httpx.AsyncClient(timeout=3.0) as client:
             await client.post(f"{settings.daemon_url}/api/media/tracking/enable")
@@ -224,9 +230,12 @@ async def run_complimenter(settings: Settings, roast: bool = False) -> None:
         comp_ref: list[Complimenter] = []
 
         async def rate_current_fit() -> dict:
+            if both:  # mix: a nice or a roast-style rating, at random
+                rate_kind["v"] = random.choice(("compliment", "roast"))
+            r = level["v"] if rate_kind["v"] == "roast" else 0
             return await rate_fit(mini.media.get_frame, detector.detect,
-                                  lambda jpeg: rate_outfit(openai_client, settings.roast_model if level["v"] else settings.compliment_model,
-                                                          jpeg, roast=level["v"]))
+                                  lambda jpeg: rate_outfit(openai_client, settings.roast_model if r else settings.compliment_model,
+                                                          jpeg, roast=r))
 
         async def act_sad() -> None:
             await comp_ref[0].act_sad()
@@ -241,11 +250,15 @@ async def run_complimenter(settings: Settings, roast: bool = False) -> None:
                         else "You're already dancing. Keep it short."}
             return await base_handler(name, args)
 
-        voice = RealtimeVoice(settings, mini, roast_instructions(level["v"]) if roast else COMPLIMENTER_INSTRUCTIONS, tools, handle_tool,
+        def persona() -> str:
+            return roast_instructions(level["v"]) if roast else mix_instructions(level["v"]) if both else COMPLIMENTER_INSTRUCTIONS
+
+        voice = RealtimeVoice(settings, mini, persona(), tools, handle_tool,
                               noise_reduction="near_field", vad_threshold=0.7)  # a busy room: only hear people close to him
-        comp = Complimenter(None, moves, make_compliment_fn(mini, detector, openai_client, settings, roast=lambda: level["v"]),
-                            fallbacks=FALLBACK_ROASTS_BY_LEVEL[level["v"]] if roast else None,
-                            noun="roast" if roast else "compliment")
+        comp = Complimenter(None, moves, make_compliment_fn(mini, detector, openai_client, settings, lambda: level["v"]),
+                            noun="roast" if roast else "compliment",
+                            kinds=("compliment", "roast") if both else None, auto=style != "operator")
+        comp.fallbacks_by_kind["roast"] = FALLBACK_ROASTS_BY_LEVEL[level["v"]]
         speech = SpeechQueue(lambda text: comp.say(text, voice.say_exact))
         comp.speech = speech  # the queue speaks through comp.say, so it is made after comp
         comp_ref.append(comp)
@@ -281,20 +294,31 @@ async def run_complimenter(settings: Settings, roast: bool = False) -> None:
             if new not in ROAST_LEVELS:
                 return False, "Level must be 1, 2 or 3."
             level["v"] = new
-            comp.fallbacks = FALLBACK_ROASTS_BY_LEVEL[new]
+            comp.fallbacks_by_kind["roast"] = FALLBACK_ROASTS_BY_LEVEL[new]
             comp.recent.clear()  # fresh jokes at the new level
-            voice.update_instructions(roast_instructions(new))
+            voice.update_instructions(persona())
             log.info("roast level -> %d (%s)", new, ROAST_LEVELS[new])
             return True, f"Roast level: {ROAST_LEVELS[new]}."
 
+        def set_auto(body: dict) -> tuple[bool, str]:
+            comp.auto = bool(body.get("on"))
+            log.info("auto %s", "on" if comp.auto else "off")
+            return True, ("Auto: he picks compliment or roast for each person." if comp.auto
+                          else "Manual: he waits for Give a compliment or Roast them.")
+
         actions = {"compliment": lambda body: comp.compliment_now()}
-        if roast:
+        if both:
+            actions = {"compliment": lambda body: comp.compliment_now("compliment"),
+                       "roast": lambda body: comp.compliment_now("roast"), "auto": set_auto}
+        if roast or both:
             actions["roastlevel"] = set_roast_level
 
         def extras() -> dict:
             out = last_compliment()
-            if roast:
+            if roast or both:
                 out["roast_level"] = level["v"]
+            if both:
+                out["auto"] = comp.auto
             return out
 
         def last_compliment() -> dict:
@@ -302,6 +326,7 @@ async def run_complimenter(settings: Settings, roast: bool = False) -> None:
             if last is None:
                 return {"last_compliment": None}
             return {"last_compliment": {"text": last["text"], "generic": last["generic"], "manual": last["manual"],
+                                        "kind": last.get("kind", "compliment"),
                                         "ago_s": round(time.monotonic() - last["at"])}}
 
         view = LiveView(settings.mode, mini.media.get_frame, detector.detect,  # in memory only, never saved
@@ -326,8 +351,8 @@ async def amain() -> None:
     if settings.mode == "translator":
         await run_translator(settings)
         return
-    if settings.mode in ("compliment", "roast"):
-        await run_complimenter(settings, roast=settings.mode == "roast")
+    if settings.mode in ("compliment", "roast", "mix", "operator"):
+        await run_complimenter(settings, style=settings.mode)
         return
     event_text = await fetch_event_text(settings.event_url, ROOT / "data" / "event_info.md")
     extra = (ROOT / "data" / "event_extra.md")

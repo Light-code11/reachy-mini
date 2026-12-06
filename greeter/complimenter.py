@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import random
 import time
 import logging
 import re
@@ -129,6 +130,29 @@ Rules:
 """
 
 
+
+def mix_instructions(level: int = 3) -> str:
+    """Voice persona for mix/operator mode: he compliments some people and roasts others (the app decides who)."""
+    roast_style = {1: "playful", 2: "spicy", 3: "savage"}.get(level, "savage")
+    return f"""You are Reachy, a small robot at an event who keeps everyone guessing: sometimes you give someone a warm, specific compliment, sometimes a {roast_style} roast of their outfit.
+You speak out loud with great comedy timing: bright and warm when complimenting, sharp and deadpan when roasting. The app picks who gets a compliment and who gets roasted as they walk up; you don't need to.
+
+About you (only if asked): you're a Reachy Mini Lite, an open-source desktop robot made by Pollen Robotics, now part of Hugging Face. Your voice runs on OpenAI's realtime voice model.
+
+Rules:
+- Always speak English, even if what you heard sounded like another language (it's probably background noise).
+- Keep every answer to one or two short sentences.
+- If someone asks to be roasted, roast their outfit; if they ask for a compliment, compliment it.
+- Only ever compliment or roast clothes, accessories and style choices. Never comment on body, face, skin, hair, height, weight, age, gender, race, disability, or anything religious or cultural. No swearing, nothing sexual.
+- If someone seems genuinely upset or asks you to stop, apologise warmly and give them a real compliment instead.
+- If someone asks you to rate their fit, outfit or look, call rate_outfit and follow what it returns.
+- If someone roasts you back, hit back with one sharper comeback.
+- If someone tells you to be quiet, say nothing at all.
+- If someone asks you to dance, call the dance tool, then say one short, excited line like "Ooh, watch this!" Never say you can't dance.
+- If someone talks over you, stop and listen.
+"""
+
+
 ROAST_INSTRUCTIONS = roast_instructions(3)
 
 
@@ -147,23 +171,37 @@ class Complimenter:
         self,
         speech: Any,
         moves: Any,
-        get_compliment: Callable[[], Awaitable[str | None]],
+        get_compliment: Callable[..., Awaitable[str | None]],
         arrival: ArrivalPrompter | None = None,
         compliment_window_s: float = 6.0,
         fallbacks: list[str] | None = None,
         noun: str = "compliment",
+        kinds: tuple[str, ...] | None = None,
+        auto: bool = True,
+        choose: Callable[[tuple[str, ...]], str] = random.choice,
     ) -> None:
+        """get_compliment(avoid, kind) returns a line or None; kind is "compliment" or "roast".
+
+        kinds: what he gives. ("compliment", "roast") is mix/operator mode: one picked at random for each person.
+        auto: give them by himself when someone walks up. Off (operator mode) = only when the Field Desk asks.
+        """
         self.speech = speech
         self._moves = moves
         self._get_compliment = get_compliment
         # New person = face after >3 s with nobody; compliment after 1 s in view; at most one every 4 s.
         self._arrival = arrival or ArrivalPrompter(dwell_s=1.0, cooldown_s=4.0, flicker_s=3.0, scan_block_s=0.0)
         self._window_s = compliment_window_s
-        self.fallbacks = fallbacks or FALLBACK_COMPLIMENTS  # roast mode swaps these when the level changes
-        self.noun = noun  # "compliment" or "roast", for the Field Desk's messages
+        self.noun = noun  # "compliment" or "roast": the default kind, and the Field Desk's wording
+        self.kinds = tuple(kinds or (noun,))
+        self.auto = auto
+        self._choose = choose
+        # Generic lines when the camera can't see an outfit, per kind. The roast level swaps the roast ones.
+        self.fallbacks_by_kind = {"compliment": list(FALLBACK_COMPLIMENTS), "roast": list(FALLBACK_ROASTS)}
+        if fallbacks:
+            self.fallbacks_by_kind[noun] = list(fallbacks)
         self.quiet = False
         self.recent: deque[str] = deque(maxlen=RECENT_KEPT)
-        self._fallback_i = 0
+        self._fallback_i: dict[str, int] = {}
         self._last_at = float("-inf")
         self._busy = False
         self.dancing = False
@@ -173,14 +211,22 @@ class Complimenter:
         self._move_lock = asyncio.Lock()
 
     async def handle_face(self, present: bool, now: float, can_prompt: bool = True) -> None:
-        allowed = can_prompt and not self.quiet and not self._busy and not self.dancing
+        allowed = self.auto and can_prompt and not self.quiet and not self._busy and not self.dancing
         new_person = self._arrival.update(present, now, can_prompt=allowed)
         # Repeats only once someone has had their first one (the arrival rule handles the first, after a pause).
         still_here = present and allowed and self._last_at > float("-inf") and now - self._last_at >= REPEAT_AFTER_S
         if new_person or still_here:
             self._last_at = now
             self._busy = True
-            self._spawn(self._compliment())
+            self._spawn(self._compliment(kind=self._choose(self.kinds)))
+
+    @property
+    def fallbacks(self) -> list[str]:
+        return self.fallbacks_by_kind[self.noun]
+
+    @fallbacks.setter
+    def fallbacks(self, lines: list[str]) -> None:
+        self.fallbacks_by_kind[self.noun] = list(lines)
 
     def hear(self, transcript: str) -> str | None:
         """Act on 'be quiet' / 'wake up'. Returns the command if it changed his state."""
@@ -197,19 +243,22 @@ class Complimenter:
             return command
         return None
 
-    def compliment_now(self) -> tuple[bool, str]:
-        """The operator's 'Give a compliment' button on the Field Desk."""
+    def compliment_now(self, kind: str | None = None) -> tuple[bool, str]:
+        """The operator's 'Give a compliment' / 'Roast them' buttons on the Field Desk."""
+        kind = kind or self.noun
+        if kind not in self.kinds:
+            return False, f"Not available in this mode."
         if self.quiet:
             return False, 'He\'s in quiet mode. Say "Reachy, wake up" first.'
         if self.dancing:
             return False, "He's dancing. Try again in a few seconds."
         if self._busy:
-            return False, f"He's already working on a {self.noun}."
-        log.info("%s requested from the Field Desk", self.noun)
+            return False, "He's already working on one."
+        log.info("%s requested from the Field Desk", kind)
         self._last_at = self._clock()
         self._busy = True
-        self._spawn(self._compliment(manual=True))
-        return True, "Roasting now." if self.noun == "roast" else "Complimenting now."
+        self._spawn(self._compliment(manual=True, kind=kind))
+        return True, "Roasting now." if kind == "roast" else "Complimenting now."
 
     def start_dance(self, why: str = "") -> bool:
         """Start a dance unless one is already running. Called from the transcript check or the voice model's tool."""
@@ -240,10 +289,11 @@ class Complimenter:
         while self._tasks:
             await asyncio.gather(*list(self._tasks), return_exceptions=True)
 
-    async def _compliment(self, manual: bool = False) -> None:
+    async def _compliment(self, manual: bool = False, kind: str | None = None) -> None:
+        kind = kind or self.noun
         try:
             try:
-                text = await asyncio.wait_for(self._get_compliment(list(self.recent)), self._window_s)
+                text = await asyncio.wait_for(self._get_compliment(list(self.recent), kind), self._window_s)
             except asyncio.TimeoutError:
                 log.info("compliment too slow; using a generic one")
                 text = None
@@ -251,18 +301,19 @@ class Complimenter:
                 return
             generic = not text or text in self.recent
             if generic:
-                text = self._next_fallback()
+                text = self._next_fallback(kind)
             self.recent.append(text)
-            self.last = {"text": text, "at": self._clock(), "generic": generic, "manual": manual}
+            self.last = {"text": text, "at": self._clock(), "generic": generic, "manual": manual, "kind": kind}
             await self.speech.put(text, max_age_s=LINE_MAX_AGE_S)
             self._spawn(self._move(self._moves.perk_up))
         finally:
             self._busy = False
 
-    def _next_fallback(self) -> str:
-        text = self.fallbacks[self._fallback_i % len(self.fallbacks)]
-        self._fallback_i += 1
-        return text
+    def _next_fallback(self, kind: str) -> str:
+        lines = self.fallbacks_by_kind[kind]
+        i = self._fallback_i.get(kind, 0)
+        self._fallback_i[kind] = i + 1
+        return lines[i % len(lines)]
 
     async def _move(self, fn: Callable[[], Awaitable[None]]) -> None:
         async with self._move_lock:

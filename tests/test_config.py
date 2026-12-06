@@ -44,3 +44,8 @@ def test_roast_level_defaults_to_savage_and_is_clamped():
     assert load_settings({"OPENAI_API_KEY": "sk-x"}).roast_level == 3
     assert load_settings({"OPENAI_API_KEY": "sk-x", "ROAST_LEVEL": "2"}).roast_level == 2
     assert load_settings({"OPENAI_API_KEY": "sk-x", "ROAST_LEVEL": "7"}).roast_level == 3
+
+
+def test_mix_and_operator_modes():
+    for mode in ("mix", "operator"):
+        assert load_settings({"OPENAI_API_KEY": "sk-x", "REACHY_MODE": mode}).mode == mode
