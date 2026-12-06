@@ -10,6 +10,7 @@ Everything runs on the host MacBook with Reachy plugged in by USB **and** its ow
 Run `cd ~/Projects/reachy-mini && ./scripts/desk.sh` once and leave the window open. It opens http://127.0.0.1:8790.
 - **Start and stop:** pick a mode (Greeter = check-in, Translator, Compliments), press **Start Reachy**, and watch the ready checks turn OK. **Stop Reachy** stops him before you power off.
 - **His camera:** while he runs, the top of the page shows what he sees. The orange box is the face he's looking at; a green box means a phone is held up and he's keeping it centred for the QR scan. The last check-in result shows underneath.
+- **Roast mode** works the same way, but he teases the outfit (clothes and style only), and the button says **Roast them**. If a guest looks upset or asks him to stop, he apologises and gives a real compliment.
 - **Compliment mode:** the amber box is the part of the person he compliments and rates (only that part goes to the vision model). If it's missing, the guest is too close; ask them to step back. **Give a compliment** makes him give one now, and the line he said shows next to it. It won't work while he's in quiet mode.
 - **Plugging in:** the page notices on its own when his USB is plugged in.
 

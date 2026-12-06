@@ -16,7 +16,8 @@ from reachy_mini.vision.face_detector import FaceDetector
 
 from greeter.arrival import ArrivalPrompter
 from greeter.checkin import CheckinGate, ScanResult
-from greeter.complimenter import DANCE_TOOL, INSTRUCTIONS as COMPLIMENTER_INSTRUCTIONS, WAKE_LINE, Complimenter
+from greeter.complimenter import (DANCE_TOOL, FALLBACK_ROASTS, INSTRUCTIONS as COMPLIMENTER_INSTRUCTIONS,
+                                  ROAST_INSTRUCTIONS, ROAST_WAKE_LINE, WAKE_LINE, Complimenter)
 from greeter.compliment import clothing_box, crop_below_face, rate_outfit, suggest_compliment
 from greeter.config import Settings, load_settings
 from greeter.event_info import build_instructions, fetch_event_text
@@ -187,7 +188,7 @@ async def run_translator(settings: Settings) -> None:
                 log.warning("could not disable head tracking on exit")
 
 
-def make_compliment_fn(mini, detector, openai_client, settings: Settings):
+def make_compliment_fn(mini, detector, openai_client, settings: Settings, roast: bool = False):
     async def get_compliment(avoid: list[str] | None = None) -> str | None:
         frame = mini.media.get_frame()  # in memory only, never saved
         if frame is None:
@@ -198,12 +199,16 @@ def make_compliment_fn(mini, detector, openai_client, settings: Settings):
             log.info("compliment: no face found or too little clothing in view; nothing sent")
             return None
         ok, jpeg = cv2.imencode(".jpg", crop, [cv2.IMWRITE_JPEG_QUALITY, 80])
-        return await suggest_compliment(openai_client, settings.compliment_model, jpeg.tobytes(), avoid=avoid) if ok else None
+        return await suggest_compliment(openai_client, settings.compliment_model, jpeg.tobytes(), avoid=avoid,
+                                        roast=roast) if ok else None
     return get_compliment
 
 
-async def run_complimenter(settings: Settings) -> None:
-    """Compliment mode: compliment everyone who walks up; 'be quiet' silences him until 'wake up'."""
+async def run_complimenter(settings: Settings, roast: bool = False) -> None:
+    """Compliment mode: compliment everyone who walks up; 'be quiet' silences him until 'wake up'.
+
+    roast=True is roast mode: the same, but he teases their outfit (clothes only) instead.
+    """
     with ReachyMini() as mini:
         async with httpx.AsyncClient(timeout=3.0) as client:
             await client.post(f"{settings.daemon_url}/api/media/tracking/enable")
@@ -214,7 +219,7 @@ async def run_complimenter(settings: Settings) -> None:
 
         async def rate_current_fit() -> dict:
             return await rate_fit(mini.media.get_frame, detector.detect,
-                                  lambda jpeg: rate_outfit(openai_client, settings.compliment_model, jpeg))
+                                  lambda jpeg: rate_outfit(openai_client, settings.compliment_model, jpeg, roast=roast))
 
         async def act_sad() -> None:
             await comp_ref[0].act_sad()
@@ -229,9 +234,10 @@ async def run_complimenter(settings: Settings) -> None:
                         else "You're already dancing. Keep it short."}
             return await base_handler(name, args)
 
-        voice = RealtimeVoice(settings, mini, COMPLIMENTER_INSTRUCTIONS, tools, handle_tool,
+        voice = RealtimeVoice(settings, mini, ROAST_INSTRUCTIONS if roast else COMPLIMENTER_INSTRUCTIONS, tools, handle_tool,
                               noise_reduction="near_field", vad_threshold=0.7)  # a busy room: only hear people close to him
-        comp = Complimenter(None, moves, make_compliment_fn(mini, detector, openai_client, settings))
+        comp = Complimenter(None, moves, make_compliment_fn(mini, detector, openai_client, settings, roast=roast),
+                            fallbacks=FALLBACK_ROASTS if roast else None, noun="roast" if roast else "compliment")
         speech = SpeechQueue(lambda text: comp.say(text, voice.say_exact))
         comp.speech = speech  # the queue speaks through comp.say, so it is made after comp
         comp_ref.append(comp)
@@ -242,7 +248,7 @@ async def run_complimenter(settings: Settings) -> None:
                 voice.set_muted(True)
             elif command == "wake":
                 voice.set_muted(False)
-                asyncio.get_running_loop().create_task(speech.put(WAKE_LINE))
+                asyncio.get_running_loop().create_task(speech.put(ROAST_WAKE_LINE if roast else WAKE_LINE))
 
         voice.on_transcript = heard
         voice.set_listening(True)
@@ -266,7 +272,7 @@ async def run_complimenter(settings: Settings) -> None:
             return {"last_compliment": {"text": last["text"], "generic": last["generic"], "manual": last["manual"],
                                         "ago_s": round(time.monotonic() - last["at"])}}
 
-        view = LiveView("compliment", mini.media.get_frame, detector.detect,  # in memory only, never saved
+        view = LiveView(settings.mode, mini.media.get_frame, detector.detect,  # in memory only, never saved
                         note=lambda: "quiet (say \"Reachy, wake up\")" if comp.quiet else ("dancing" if comp.dancing else None),
                         outfit=clothing_box, extra=last_compliment, actions={"compliment": comp.compliment_now})
         view_runner = await start_live_view(settings, view)
@@ -288,8 +294,8 @@ async def amain() -> None:
     if settings.mode == "translator":
         await run_translator(settings)
         return
-    if settings.mode == "compliment":
-        await run_complimenter(settings)
+    if settings.mode in ("compliment", "roast"):
+        await run_complimenter(settings, roast=settings.mode == "roast")
         return
     event_text = await fetch_event_text(settings.event_url, ROOT / "data" / "event_info.md")
     extra = (ROOT / "data" / "event_extra.md")

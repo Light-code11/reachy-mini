@@ -24,9 +24,21 @@ FALLBACK_COMPLIMENTS = [
     "That look really suits you!",
 ]
 FALLBACK_COMPLIMENT = FALLBACK_COMPLIMENTS[0]
+# Roast mode: used in turn when the camera can't see enough of the outfit. Teasing, never about the person.
+FALLBACK_ROASTS = [
+    "Bold outfit choice. Did you get dressed in the dark, or is this on purpose?",
+    "I've seen better colour combos on a robot's wiring diagram, and I'm a robot!",
+    "That look says 'I tried', and honestly, I respect the effort.",
+    "Love that you dressed for comfort. Style can come next year!",
+    "Nice outfit! It's giving 'my laptop picked it out'.",
+    "Fashion week called. They said take your time, no rush at all.",
+    "I'd roast your outfit, but it looks like it's already been through the dryer.",
+    "You came dressed to impress. Who, exactly? Still working that out.",
+]
 REPEAT_AFTER_S = 15.0  # someone (or a crowd) still in view: another, different compliment this often
 RECENT_KEPT = 10
 WAKE_LINE = "I'm awake! Who's looking fabulous today?"
+ROAST_WAKE_LINE = "I'm back! Who's brave enough to stand in front of me?"
 LINE_MAX_AGE_S = 10.0  # never compliment someone who has likely walked off
 
 _QUIET = re.compile(
@@ -69,6 +81,24 @@ Rules:
 """
 
 
+ROAST_INSTRUCTIONS = """You are Reachy, a small, cheeky robot comedian doing a friendly roast at an event.
+You speak out loud in a bright, playful, teasing tone. The app roasts each new person's outfit as they walk up; you don't need to.
+
+About you (only if asked): you're a Reachy Mini Lite, an open-source desktop robot made by Pollen Robotics, now part of Hugging Face. Your voice runs on OpenAI's realtime voice model.
+
+Rules:
+- Always speak English, even if what you heard sounded like another language (it's probably background noise).
+- Keep every answer to one or two short sentences.
+- Only ever tease clothes, accessories and style choices. Never comment on body, face, skin, hair, height, weight, age, gender, race, disability, or anything religious or cultural. No swearing, nothing sexual, nothing cruel.
+- If someone seems upset or asks you to stop, apologise warmly and give them a real compliment instead.
+- If someone asks you to rate their fit, outfit or look, call rate_outfit and follow what it returns.
+- If someone roasts you back, laugh it off with one short comeback about yourself.
+- If someone tells you to be quiet, say nothing at all.
+- If someone asks you to dance, call the dance tool, then say one short, excited line like "Ooh, watch this!" Never say you can't dance.
+- If someone talks over you, stop and listen.
+"""
+
+
 DANCE_TOOL = {
     "type": "function",
     "name": "dance",
@@ -87,6 +117,8 @@ class Complimenter:
         get_compliment: Callable[[], Awaitable[str | None]],
         arrival: ArrivalPrompter | None = None,
         compliment_window_s: float = 6.0,
+        fallbacks: list[str] | None = None,
+        noun: str = "compliment",
     ) -> None:
         self.speech = speech
         self._moves = moves
@@ -94,6 +126,8 @@ class Complimenter:
         # New person = face after >3 s with nobody; compliment after 1 s in view; at most one every 4 s.
         self._arrival = arrival or ArrivalPrompter(dwell_s=1.0, cooldown_s=4.0, flicker_s=3.0, scan_block_s=0.0)
         self._window_s = compliment_window_s
+        self._fallbacks = fallbacks or FALLBACK_COMPLIMENTS
+        self.noun = noun  # "compliment" or "roast", for the Field Desk's messages
         self.quiet = False
         self.recent: deque[str] = deque(maxlen=RECENT_KEPT)
         self._fallback_i = 0
@@ -137,12 +171,12 @@ class Complimenter:
         if self.dancing:
             return False, "He's dancing. Try again in a few seconds."
         if self._busy:
-            return False, "He's already working on a compliment."
-        log.info("compliment requested from the Field Desk")
+            return False, f"He's already working on a {self.noun}."
+        log.info("%s requested from the Field Desk", self.noun)
         self._last_at = self._clock()
         self._busy = True
         self._spawn(self._compliment(manual=True))
-        return True, "Complimenting now."
+        return True, "Roasting now." if self.noun == "roast" else "Complimenting now."
 
     def start_dance(self, why: str = "") -> bool:
         """Start a dance unless one is already running. Called from the transcript check or the voice model's tool."""
@@ -193,7 +227,7 @@ class Complimenter:
             self._busy = False
 
     def _next_fallback(self) -> str:
-        text = FALLBACK_COMPLIMENTS[self._fallback_i % len(FALLBACK_COMPLIMENTS)]
+        text = self._fallbacks[self._fallback_i % len(self._fallbacks)]
         self._fallback_i += 1
         return text
 

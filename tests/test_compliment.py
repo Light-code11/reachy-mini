@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 from reachy_mini.vision.face_detector import Face
 
-from greeter.compliment import crop_below_face, suggest_compliment
+from greeter.compliment import crop_below_face, rate_outfit, suggest_compliment
 
 FRAME = np.zeros((720, 1280, 3), np.uint8)
 
@@ -100,3 +100,16 @@ async def test_rate_outfit_none_and_errors():
 def test_compliment_prompt_always_finds_something():
     from greeter.compliment import PROMPT
     assert "always" in PROMPT.lower() and "colour" in PROMPT
+
+
+async def test_roast_mode_uses_the_roast_prompts_with_the_same_limits():
+    c = FakeClient("That lanyard is doing a lot of heavy lifting for this outfit.")
+    assert await suggest_compliment(c, "m", b"jpg", avoid=["old line"], roast=True)
+    prompt = c.kwargs["input"][0]["content"][0]["text"]
+    assert "roast" in prompt and "Never mention their body, face" in prompt and "old line" in prompt
+    c2 = FakeClient("7/10")
+    await rate_outfit(c2, "m", b"jpg", roast=True)
+    assert "roast-style rating" in c2.kwargs["input"][0]["content"][0]["text"]
+    c3 = FakeClient("Nice!")
+    await suggest_compliment(c3, "m", b"jpg")
+    assert "roast" not in c3.kwargs["input"][0]["content"][0]["text"]  # compliment mode unchanged

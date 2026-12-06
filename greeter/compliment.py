@@ -72,14 +72,43 @@ VARY_PROMPT = (
 )
 
 
+# Roast mode: a friendly comedy roast of the outfit only. Same privacy rules: the crop is from below the chin.
+_ROAST_RULES = (
+    "Only roast the clothes and accessories they chose: colours, prints, logos, fit of the garment, how it's put "
+    "together. Never mention their body, face, skin, hair, height, weight, age, gender, race, disability, or "
+    "anything religious or cultural (if you see a religious or cultural item, roast something else). No swearing, "
+    "nothing sexual, nothing cruel. It must be the kind of joke the person laughs at too."
+)
+ROAST_PROMPT = (
+    "You are a friendly robot comedian doing a light-hearted roast at a tech event. This photo shows a guest's "
+    "outfit from the shoulders down. Reply with ONE short, playful roast line of at most 18 words, addressed to them "
+    "as 'you', about something specific you can see. " + _ROAST_RULES + " Only if the image shows no clothing at all "
+    "(blank, too dark, or no person), reply exactly NONE."
+)
+ROAST_VARY_PROMPT = (
+    " Pick the most distinctive thing you can see and name it precisely (colour plus item, print, logo, accessory). "
+    "Vary your jokes. You still must roast them; just make it different from these lines you said to other people "
+    "earlier: "
+)
+ROAST_RATE_PROMPT = (
+    "A guest asked a cheeky robot comedian to rate their outfit. This photo shows it from the shoulders down. Reply "
+    "with ONE short, playful roast-style rating of at most 22 words that gives a score out of 10 (always between 5 "
+    "and 9) and teases one specific thing you can see. " + _ROAST_RULES + " Address them as 'you'. Only if the image "
+    "shows no clothing at all (blank, too dark, or no person), reply exactly NONE."
+)
+
+
 async def suggest_compliment(client, model: str, crop_jpeg: bytes, timeout_s: float = 4.0,
-                             avoid: list[str] | None = None) -> str | None:
-    prompt = PROMPT + (VARY_PROMPT + " | ".join(avoid) if avoid else "")
-    return await _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tokens=60, label="compliment")
+                             avoid: list[str] | None = None, roast: bool = False) -> str | None:
+    base, vary = (ROAST_PROMPT, ROAST_VARY_PROMPT) if roast else (PROMPT, VARY_PROMPT)
+    prompt = base + (vary + " | ".join(avoid) if avoid else "")
+    return await _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tokens=70,
+                                   label="roast" if roast else "compliment")
 
 
-async def rate_outfit(client, model: str, crop_jpeg: bytes, timeout_s: float = 6.0) -> str | None:
-    return await _ask_about_outfit(client, model, crop_jpeg, RATE_PROMPT, timeout_s, max_tokens=80, label="fit rating")
+async def rate_outfit(client, model: str, crop_jpeg: bytes, timeout_s: float = 6.0, roast: bool = False) -> str | None:
+    return await _ask_about_outfit(client, model, crop_jpeg, ROAST_RATE_PROMPT if roast else RATE_PROMPT,
+                                   timeout_s, max_tokens=80, label="fit roast" if roast else "fit rating")
 
 
 async def _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tokens, label) -> str | None:

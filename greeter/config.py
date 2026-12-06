@@ -17,10 +17,10 @@ class Settings:
     event_name: str = "OpenAI Dev Day"  # spoken: "MLAI welcomes you to the {event_name}!"
     transcript_port: int = 8780  # translator mode: live transcript page at http://127.0.0.1:8780
     view_port: int = 8781  # camera view for the Field Desk at http://127.0.0.1:8781/camera.mjpg
-    mode: str = "greeter"  # or "translator", "compliment"
+    mode: str = "greeter"  # or "translator", "compliment", "roast"
 
 
-MODES = ("greeter", "translator", "compliment")
+MODES = ("greeter", "translator", "compliment", "roast")
 
 _OPTIONAL = {
     "REALTIME_MODEL": ("realtime_model", str),

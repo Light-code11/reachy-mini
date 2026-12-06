@@ -178,3 +178,15 @@ async def test_button_respects_quiet_and_falls_back_when_no_outfit():
     assert c.compliment_now()[0]
     await c.drain()
     assert speech.lines == [FALLBACK_COMPLIMENTS[0]] and c.last["generic"]
+
+
+async def test_roast_mode_uses_roast_fallbacks_and_wording():
+    from greeter.complimenter import FALLBACK_ROASTS, Complimenter
+    async def get(avoid=None): return None
+    speech = Speech()
+    c = Complimenter(speech, Moves(), get, fallbacks=FALLBACK_ROASTS, noun="roast")
+    ok, msg = c.compliment_now()
+    assert ok and msg == "Roasting now."
+    assert "roast" in c.compliment_now()[1]
+    await c.drain()
+    assert speech.lines == [FALLBACK_ROASTS[0]]

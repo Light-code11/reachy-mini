@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_DIR = ROOT / "field-desk"
-MODES = ("greeter", "compliment", "translator")
+MODES = ("greeter", "compliment", "roast", "translator")
 TRANSCRIPT_URL = "http://127.0.0.1:8780"
 VIEW_URL = "http://127.0.0.1:8781"
 READY_LINE = "Press Ctrl+C here to stop Reachy"
