@@ -3,7 +3,9 @@
 #   ./scripts/start.sh             greeter (from ~/Projects/reachy-mini; Ctrl+C stops everything)
 #   ./scripts/start.sh translator  translator between two people on his left and right
 #   ./scripts/start.sh compliment  compliments everyone he sees ("Reachy, be quiet" / "Reachy, wake up")
-#   ./scripts/start.sh roast       a friendly roast of everyone's outfit (same voice commands)
+#   ./scripts/start.sh roast       a roast of everyone's outfit (same voice commands)
+#   ./scripts/start.sh mix         a random pick of compliment or roast for each person
+#   ./scripts/start.sh operator    compliments or roasts only when you press the buttons on the Field Desk
 # Optional in .env: REACHY_VOLUME=60
 set -u
 cd "$(dirname "$0")/.."
@@ -11,8 +13,8 @@ VOLUME=$(grep -E '^REACHY_VOLUME=' .env 2>/dev/null | cut -d= -f2)
 VOLUME=${VOLUME:-60}
 mkdir -p logs
 MODE=${1:-greeter}
-case "$MODE" in greeter|translator|compliment|roast) export REACHY_MODE=$MODE ;;
-  *) echo "Unknown mode '$MODE'. Use: ./scripts/start.sh  [translator | compliment | roast]"; exit 1 ;; esac
+case "$MODE" in greeter|translator|compliment|roast|mix|operator) export REACHY_MODE=$MODE ;;
+  *) echo "Unknown mode '$MODE'. Use: ./scripts/start.sh  [translator | compliment | roast | mix | operator]"; exit 1 ;; esac
 ok()   { printf '  \033[32m✔\033[0m %s\n' "$1"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$1"; }
 fail() { printf '  \033[31m✘\033[0m %s\n' "$1"; exit 1; }
@@ -97,6 +99,11 @@ if [ "$MODE" = translator ]; then
   echo "Reachy is ready as a translator. Stand on his left and right; he'll ask each of you your language."
   echo "Say \"Reachy, new conversation\" to start over with new people."
   echo "Live transcript (with English): http://127.0.0.1:8780"
+elif [ "$MODE" = mix ]; then
+  echo "Reachy is ready to compliment or roast each person, at random."
+  echo "Say \"Reachy, be quiet\" to silence him, and \"Reachy, wake up\" to bring him back."
+elif [ "$MODE" = operator ]; then
+  echo "Reachy is ready. He compliments or roasts when you press the buttons on the Field Desk (./scripts/desk.sh)."
 elif [ "$MODE" = roast ]; then
   echo "Reachy is ready to roast everyone's outfit (clothes only, all in good fun)."
   echo "Say \"Reachy, be quiet\" to silence him, and \"Reachy, wake up\" to bring him back."

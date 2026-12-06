@@ -35,7 +35,7 @@ class Moves:
 
 
 def make(compliment="Love that green jacket!"):
-    async def get(avoid=None): return compliment
+    async def get(avoid=None, kind=None): return compliment
     speech, moves = Speech(), Moves()
     return Complimenter(speech, moves, get), speech, moves
 
@@ -106,7 +106,7 @@ def test_quiet_session_transcribes_but_never_answers():
 async def test_someone_still_in_view_gets_a_fresh_compliment_every_15s():
     seen = []
     texts = iter(["Love the red scarf!", "Those white sneakers are crisp!"])
-    async def get(avoid=None):
+    async def get(avoid=None, kind=None):
         seen.append(list(avoid)); return next(texts)
     speech = Speech()
     c = Complimenter(speech, Moves(), get)
@@ -182,11 +182,54 @@ async def test_button_respects_quiet_and_falls_back_when_no_outfit():
 
 async def test_roast_mode_uses_roast_fallbacks_and_wording():
     from greeter.complimenter import FALLBACK_ROASTS, Complimenter
-    async def get(avoid=None): return None
+    async def get(avoid=None, kind=None): return None
     speech = Speech()
     c = Complimenter(speech, Moves(), get, fallbacks=FALLBACK_ROASTS, noun="roast")
     ok, msg = c.compliment_now()
     assert ok and msg == "Roasting now."
-    assert "roast" in c.compliment_now()[1]
+    assert "already" in c.compliment_now()[1]
     await c.drain()
     assert speech.lines == [FALLBACK_ROASTS[0]]
+
+
+def make_mix(auto=True, picks=("roast", "compliment")):
+    asked = []
+    async def get(avoid=None, kind=None):
+        asked.append(kind)
+        return f"a {kind} line {len(asked)}"
+    order = list(picks)
+    speech = Speech()
+    c = Complimenter(speech, Moves(), get, kinds=("compliment", "roast"), auto=auto,
+                     choose=lambda kinds: order.pop(0) if order else kinds[0])
+    return c, speech, asked
+
+
+async def test_mix_mode_picks_compliment_or_roast_for_each_person():
+    c, speech, asked = make_mix()
+    await visit(c, 0.0)
+    await c.handle_face(False, 6.0)
+    await visit(c, 10.0)  # nobody for 4 s, then someone new
+    assert asked == ["roast", "compliment"]
+    assert c.last["kind"] == "compliment" and len(speech.lines) == 2
+
+
+async def test_operator_mode_waits_for_the_buttons():
+    c, speech, asked = make_mix(auto=False)
+    await visit(c, 0.0)
+    assert asked == [] and speech.lines == []  # nobody pressed anything
+    assert c.compliment_now("roast")[1] == "Roasting now."
+    await c.drain()
+    assert c.compliment_now("compliment")[1] == "Complimenting now."
+    await c.drain()
+    assert asked == ["roast", "compliment"] and c.last["manual"]
+    assert c.compliment_now("dance")[0] is False
+
+
+async def test_mix_fallbacks_match_the_kind():
+    from greeter.complimenter import FALLBACK_ROASTS
+    async def get(avoid=None, kind=None): return None
+    speech = Speech()
+    c = Complimenter(speech, Moves(), get, kinds=("compliment", "roast"))
+    c.compliment_now("roast"); await c.drain()
+    c.compliment_now("compliment"); await c.drain()
+    assert speech.lines == [FALLBACK_ROASTS[0], FALLBACK_COMPLIMENTS[0]]

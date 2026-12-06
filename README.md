@@ -2,13 +2,15 @@
 
 Apps for a [Reachy Mini Lite](https://huggingface.co/blog/reachy-mini) desktop robot (Pollen Robotics / Hugging Face) at live events. It runs on a Mac with Reachy plugged in by USB. Voice runs on OpenAI's realtime model, and outfit compliments use an OpenAI vision model.
 
-There are four modes:
+There are six modes:
 
 | Mode | Start with | What Reachy does |
 |---|---|---|
 | **Greeter** | `./scripts/start.sh` | Checks guests in from their Luma ticket QR code, welcomes them by first name, gives the odd outfit compliment and answers questions about the event. |
 | **Compliment** | `./scripts/start.sh compliment` | Compliments everyone who walks up, with a specific detail ("Love that black jacket!"). |
 | **Roast** | `./scripts/start.sh roast` | A friendly roast of each guest's outfit ("Bold choice wearing the lanyard as your main accessory"). Three levels: Playful, Spicy, Savage (default). Set `ROAST_LEVEL` in `.env` or switch live on the Field Desk. Clothes and style only, never the person. |
+| **Mix** | `./scripts/start.sh mix` | For each person he picks at random: a compliment or a roast (at the roast level). |
+| **Operator** | `./scripts/start.sh operator` | He waits for you: press **Give a compliment** or **Roast them** on the Field Desk. The **Auto / Manual** switch flips between this and Mix while he runs. |
 | **Translator** | `./scripts/start.sh translator` | Relays a conversation between two people on his left and right, each in their own language. A live transcript, always with English, is at http://127.0.0.1:8780. |
 
 Stop any mode with **Ctrl+C** in the start window, or `./scripts/stop.sh` from any terminal. Always stop him before you power Reachy off or unplug him.
@@ -65,10 +67,10 @@ Logs go to `logs/greeter.log` (the app) and `daemon.log` (the robot software).
 
 | Say | Mode | Effect |
 |---|---|---|
-| "Reachy, be quiet" / "shut up" / "stop talking" | compliment, roast | He stops talking at once and stays silent until woken. |
-| "Reachy, wake up" | compliment, roast | He talks and compliments again. |
-| "Reachy, do a dance" / "dance for us" | compliment, roast | He does a random dance from Pollen's [dances library](https://github.com/pollen-robotics/reachy_mini_dances_library) for about 6 seconds. |
-| "Rate my fit" | greeter, compliment, roast | He scores the outfit out of 10 (a cheekier score in roast mode). |
+| "Reachy, be quiet" / "shut up" / "stop talking" | compliment, roast, mix, operator | He stops talking at once and stays silent until woken. |
+| "Reachy, wake up" | compliment, roast, mix, operator | He talks and compliments again. |
+| "Reachy, do a dance" / "dance for us" | compliment, roast, mix, operator | He does a random dance from Pollen's [dances library](https://github.com/pollen-robotics/reachy_mini_dances_library) for about 6 seconds. |
+| "Rate my fit" | greeter, compliment, roast, mix, operator | He scores the outfit out of 10 (a cheekier score in roast mode). |
 | "Reachy, new conversation" | translator | He forgets both languages and asks again. |
 
 ## Greeter mode: Luma check-in

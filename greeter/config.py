@@ -19,10 +19,10 @@ class Settings:
     transcript_port: int = 8780  # translator mode: live transcript page at http://127.0.0.1:8780
     view_port: int = 8781  # camera view for the Field Desk at http://127.0.0.1:8781/camera.mjpg
     roast_level: int = 3  # roast mode: 1 playful, 2 spicy, 3 savage (also changeable on the Field Desk)
-    mode: str = "greeter"  # or "translator", "compliment", "roast"
+    mode: str = "greeter"  # or "translator", "compliment", "roast", "mix", "operator"
 
 
-MODES = ("greeter", "translator", "compliment", "roast")
+MODES = ("greeter", "translator", "compliment", "roast", "mix", "operator")
 
 _OPTIONAL = {
     "REALTIME_MODEL": ("realtime_model", str),

@@ -12,12 +12,12 @@
     :root{color-scheme:dark;--bg:#0F172A;--paper:#1B2336;--paper-2:#272F42;--ink:#F8FAFC;--muted:#B2BDCE;--line:#475569;--green:#22C55E;--green-dark:#0F172A;--red:#EF4444;--terminal:#0B1120;--terminal-text:#F8FAFC;font:16px/1.5 "Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-width:320px}.app{max-width:1160px;margin:0 auto;padding:0 36px 42px}.topbar{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-weight:550;letter-spacing:-.03em}.brand-mark{display:grid;place-items:center;width:42px;height:34px;overflow:hidden}.brand-mark img{display:block;width:42px;height:34px;object-fit:contain}.top-right{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}.status-led{width:8px;height:8px;background:var(--red);border-radius:50%}.top-right[data-state="ready"] .status-led{background:var(--green)}
     main{padding-top:32px}.heading{display:grid;grid-template-columns:170px minmax(0,1fr) auto;align-items:center;gap:24px;margin-bottom:30px;padding:18px 24px;background:linear-gradient(110deg,#1B2336 0%,#202B40 100%);border:1px solid #39465D;border-radius:18px;min-height:180px}.hero-logo{width:160px;height:112px;object-fit:contain;filter:drop-shadow(0 10px 22px #0005)}.eyebrow{color:#A5CBB0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}h1{font-size:clamp(28px,3.8vw,40px);line-height:1.12;letter-spacing:-.05em;font-weight:600;margin:0}.lede{color:var(--muted);margin-top:9px;max-width:480px}.connection-button{background:transparent;color:var(--ink);border:1px solid #607089;border-radius:9px;min-height:44px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;transition:background-color .2s ease,border-color .2s ease}.connection-button:hover{background:var(--paper)}
-    .main-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:18px}.workbench,.readiness{background:var(--paper);border:1px solid var(--line);border-radius:15px}.workbench{padding:22px 24px 20px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}.section-head h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}.small-label{color:var(--muted);font-size:13px}.mode-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.mode{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);border-radius:12px;min-height:80px;padding:12px 14px;font:inherit;font-size:14px;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,transform .2s ease}.mode:hover{transform:translateY(-1px);border-color:#789086}.mode[aria-pressed="true"]{background:#263C38;border-color:#6EAA8A;box-shadow:inset 0 0 0 1px #6EAA8A}.mode-title{font-weight:600}.mode-detail{color:var(--muted);font-size:12px;line-height:1.35}.mode:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}.mode-desc{min-height:26px;margin-top:13px;color:var(--muted);font-size:14px}.divider{height:1px;background:var(--line);margin:18px 0}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.button{border:1px solid var(--line);border-radius:8px;min-height:44px;padding:9px 16px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:filter .2s ease}.button:disabled{opacity:.55;cursor:not-allowed}.button.primary{background:var(--green);border-color:var(--green);color:var(--green-dark);font-weight:600}.button.stop{margin-left:auto;color:var(--red)}.button:not(:disabled):hover{filter:brightness(.96)}.hint{font-size:13px;color:var(--muted);margin-top:12px}
+    .main-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:18px}.workbench,.readiness{background:var(--paper);border:1px solid var(--line);border-radius:15px}.workbench{padding:22px 24px 20px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}.section-head h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}.small-label{color:var(--muted);font-size:13px}.mode-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mode{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);border-radius:12px;min-height:80px;padding:12px 14px;font:inherit;font-size:14px;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,transform .2s ease}.mode:hover{transform:translateY(-1px);border-color:#789086}.mode[aria-pressed="true"]{background:#263C38;border-color:#6EAA8A;box-shadow:inset 0 0 0 1px #6EAA8A}.mode-title{font-weight:600}.mode-detail{color:var(--muted);font-size:12px;line-height:1.35}.mode:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}.mode-desc{min-height:26px;margin-top:13px;color:var(--muted);font-size:14px}.divider{height:1px;background:var(--line);margin:18px 0}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.button{border:1px solid var(--line);border-radius:8px;min-height:44px;padding:9px 16px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:filter .2s ease}.button:disabled{opacity:.55;cursor:not-allowed}.button.primary{background:var(--green);border-color:var(--green);color:var(--green-dark);font-weight:600}.button.stop{margin-left:auto;color:var(--red)}.button:not(:disabled):hover{filter:brightness(.96)}.hint{font-size:13px;color:var(--muted);margin-top:12px}
     .readiness{padding:22px 21px}.readiness h2{font-size:15px;font-weight:550;margin:0 0 5px}.check-caption{color:var(--muted);font-size:13px;margin-bottom:12px}.check{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.check .value{display:flex;align-items:center;gap:7px;color:var(--muted);font:12px "Fira Code",monospace}.check .value::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.value.wait{color:var(--muted)}.value.fail{color:#FF8A80}.value.ok{color:var(--green)}
     .console{margin-top:19px;background:var(--terminal);border-radius:12px;color:var(--terminal-text);overflow:hidden}.console-top{height:46px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff1c;color:#B2BDCE;font:12px "Fira Code",monospace;letter-spacing:.04em;text-transform:uppercase}.console-top button{border:0;background:transparent;color:#B2BDCE;font:inherit;letter-spacing:0;text-transform:none;cursor:pointer;padding:7px 9px;min-height:40px}.console-top button:hover{color:#fff}.console-content{padding:13px 17px 15px}.log{height:72px;overflow:auto;font:12px/1.65 "Fira Code",ui-monospace,Consolas,monospace;color:#d4ddd5}.log-line{white-space:pre-wrap}.prompt{color:#86EFAC}.response{color:#B2BDCE}.error{color:#FF8A80}.command-form{display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff1c;padding-top:12px;margin-top:10px;font:13px "Fira Code",ui-monospace,Consolas,monospace}.command-form label{color:#86EFAC;white-space:nowrap}.command-form input{border:0;outline:none;min-width:0;flex:1;background:transparent;color:#f1f5f1;font:inherit}.command-form input::placeholder{color:#B2BDCE}.send{border:1px solid #ffffff32;border-radius:6px;background:#ffffff0d;color:#e4ebe5;padding:5px 11px;min-height:40px;font:inherit;cursor:pointer}.send:hover{background:#ffffff1c}.examples{color:#B2BDCE;font:12px/1.5 "Fira Code",ui-monospace,Consolas,monospace;margin-top:9px}
     .footer{display:flex;justify-content:space-between;gap:14px;margin-top:15px;color:var(--muted);font-size:12px}.footer a{color:inherit;text-decoration:none}.footer a:hover{text-decoration:underline}
     .app{padding:0 14px 25px}.topbar{height:60px}.top-right{font-size:12px}main{padding-top:24px}.heading{grid-template-columns:74px minmax(0,1fr);gap:12px;padding:15px}.hero-logo{width:74px;height:74px}.heading h1{font-size:27px}.connection-button{grid-column:1/-1;justify-self:start}.main-grid{grid-template-columns:1fr}.mode-list{grid-template-columns:1fr}.mode{min-height:64px}.section-head{align-items:flex-start;flex-direction:column;gap:4px}.workbench,.readiness{padding:19px}.button.stop{margin-left:0}.console-content{padding:12px}.footer{flex-direction:column}
-    @media(min-width:521px){.app{padding:0 20px 32px}.topbar{height:66px}.heading{grid-template-columns:116px minmax(0,1fr);gap:16px;padding:18px}.hero-logo{width:112px;height:90px}.heading h1{font-size:clamp(30px,4vw,40px)}.connection-button{grid-column:2}.mode-list{grid-template-columns:repeat(4,minmax(0,1fr))}.mode{min-height:80px}.section-head{align-items:center;flex-direction:row;gap:12px}.workbench{padding:22px 24px 20px}.readiness{padding:22px 21px}.button.stop{margin-left:auto}.footer{flex-direction:row}}
+    @media(min-width:521px){.app{padding:0 20px 32px}.topbar{height:66px}.heading{grid-template-columns:116px minmax(0,1fr);gap:16px;padding:18px}.hero-logo{width:112px;height:90px}.heading h1{font-size:clamp(30px,4vw,40px)}.connection-button{grid-column:2}.mode-list{grid-template-columns:repeat(3,minmax(0,1fr))}.mode{min-height:80px}.section-head{align-items:center;flex-direction:row;gap:12px}.workbench{padding:22px 24px 20px}.readiness{padding:22px 21px}.button.stop{margin-left:auto}.footer{flex-direction:row}}
     @media(min-width:761px){.app{padding:0 36px 42px}.topbar{height:70px}main{padding-top:32px}.heading{grid-template-columns:170px minmax(0,1fr) auto;gap:24px;padding:18px 24px;min-height:180px}.hero-logo{width:160px;height:112px}.main-grid{grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:18px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
     /* Reachy Field Desk: editorial product page, grounded in Reachy's own silhouette and orange joints. */
@@ -137,7 +137,7 @@
       .main-grid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:4px 0}
       .workbench{padding:2px 0}.readiness{border:0;border-top:1px solid var(--line);padding:6px 0 0}
       .section-head{flex-direction:row;align-items:center;margin-bottom:6px}.section-head h2,.readiness h2{font-size:10px}.section-head .small-label{display:block;font-size:10px}
-      .mode-list{grid-template-columns:repeat(4,minmax(0,1fr))}.mode{min-height:48px;padding:5px 7px}.mode+.mode{border-top:0;border-left:1px solid var(--line);padding-left:7px}.mode-title{font-size:12px}.mode-detail{font-size:10px}.mode[aria-pressed="true"]:after{right:0}
+      .mode-list{grid-template-columns:repeat(3,minmax(0,1fr))}.mode{min-height:48px;padding:5px 7px}.mode+.mode{border-top:0;border-left:1px solid var(--line);padding-left:7px}.mode-title{font-size:12px}.mode-detail{font-size:10px}.mode[aria-pressed="true"]:after{right:0}
       .mode-desc{font-size:11px;min-height:18px;margin:5px 0}.divider{margin:6px 0}.actions{gap:7px}.button{min-height:36px;padding:5px 11px;font-size:12px}.hint{font-size:10px;margin-top:4px}
       .check-caption{display:none}.readiness{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;column-gap:12px}.readiness h2{grid-column:1/-1;margin:0}.readiness .check{display:grid;width:auto;padding:5px 0;font-size:10px;grid-template-columns:1fr auto}.readiness .check:nth-of-type(2){border-top:0}
       .console-top{height:32px;min-height:32px;font-size:10px}.console-content{padding:5px 10px}.log{font-size:10px}.command-form{font-size:11px}.command-form input{font-size:11px}.send{min-height:32px}.examples{font-size:9px}
@@ -207,12 +207,14 @@
     .camera-status .phone{color:#456649;font-weight:600}
     .service-list dd.ok{color:#4d815c}.service-list dd.fail{color:#b84e3a}
     .transcript-link{color:#b94e26}
+    .mode-list .mode:nth-child(n+4){border-top:1px solid var(--line)}
+    .mode-list .mode:nth-child(3n+1){border-left:0;padding-left:0}
     .camera-status .outfit[data-ok="true"]{color:#9a6a00;font-weight:600}
     .camera-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#555651}
     .camera-actions[hidden]{display:none}
     .camera-actions .button{min-height:36px;padding:6px 14px}
     .roast-level{display:inline-flex;border:1px solid #b8b7b1;border-radius:2px;overflow:hidden}
-    .roast-level[hidden]{display:none}
+    .roast-level[hidden],.camera-actions .button[hidden]{display:none}
     .roast-level button{border:0;background:transparent;font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;color:var(--ink);min-height:36px}
     .roast-level button+button{border-left:1px solid #b8b7b1}
     .roast-level button[aria-pressed="true"]{background:#20211f;color:#fff}
@@ -331,7 +333,7 @@
           <figcaption class="camera-head"><span id="cameraTitle">What Reachy sees</span><span id="cameraFaces"></span></figcaption>
           <div class="camera-frame"><span id="cameraWait">Waiting for his camera…</span><img id="cameraImg" alt="Reachy's camera, with boxes around faces and phones"></div>
           <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span class="outfit" id="cameraOutfit"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
-          <div class="camera-actions" id="complimentActions" hidden><button class="button primary" id="complimentButton" type="button">Give a compliment</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div>
+          <div class="camera-actions" id="complimentActions" hidden><span class="roast-level" id="autoSwitch" role="group" aria-label="Auto or manual" hidden><button type="button" data-auto="1">Auto</button><button type="button" data-auto="0">Manual</button></span><button class="button primary" id="complimentButton" type="button">Give a compliment</button><button class="button" id="roastButton" type="button" hidden>Roast them</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div>
         </figure>
         <button class="connection-button" id="checkConnection" type="button">Mirror local Reachy</button>
       </div>
@@ -341,7 +343,7 @@
             <h2 id="modeTitle">Choose up to two modes</h2>
             <span class="small-label" id="modeCount">2 of 2 selected</span>
           </div>
-          <div class="mode-list" role="group" aria-labelledby="modeTitle" aria-describedby="modeCount"><button class="mode" type="button" data-mode="greeter" aria-pressed="true"><span class="mode-title">Greeter</span><span class="mode-detail">Welcome guests</span></button><button class="mode" type="button" data-mode="translator" aria-pressed="true"><span class="mode-title">Translator</span><span class="mode-detail">Bridge two languages</span></button><button class="mode" type="button" data-mode="compliment" aria-pressed="false"><span class="mode-title">Compliments</span><span class="mode-detail">Notice a detail</span></button><button class="mode" type="button" data-mode="roast" aria-pressed="false"><span class="mode-title">Roast</span><span class="mode-detail">Tease the outfit</span></button></div>
+          <div class="mode-list" role="group" aria-labelledby="modeTitle" aria-describedby="modeCount"><button class="mode" type="button" data-mode="greeter" aria-pressed="true"><span class="mode-title">Greeter</span><span class="mode-detail">Welcome guests</span></button><button class="mode" type="button" data-mode="translator" aria-pressed="true"><span class="mode-title">Translator</span><span class="mode-detail">Bridge two languages</span></button><button class="mode" type="button" data-mode="compliment" aria-pressed="false"><span class="mode-title">Compliments</span><span class="mode-detail">Notice a detail</span></button><button class="mode" type="button" data-mode="roast" aria-pressed="false"><span class="mode-title">Roast</span><span class="mode-detail">Tease the outfit</span></button><button class="mode" type="button" data-mode="mix" aria-pressed="false"><span class="mode-title">Mix</span><span class="mode-detail">Compliment or roast, at random</span></button><button class="mode" type="button" data-mode="operator" aria-pressed="false"><span class="mode-title">Operator</span><span class="mode-detail">You press compliment or roast</span></button></div>
           <div class="mode-desc" id="modeDescription" aria-live="polite">Welcome a guest in English and Spanish.</div>
           <div class="divider"></div>
           <div class="actions"><button class="button primary" id="startButton" type="button" aria-describedby="startHint">Start preview</button><button class="button stop" id="stopButton" type="button" disabled>Stop preview</button></div>
@@ -435,7 +437,7 @@
 
       function renderModes() {
         if (desk) return renderLive();
-        const [headline, description] = roleCopy[selected.join('+')];
+        const [headline, description] = roleCopy[selected.join('+')] || ['Mix it up.', 'Try ' + selectedLabel() + ' together.'];
         buttons.forEach(button => button.setAttribute('aria-pressed', String(selected.includes(button.dataset.mode))));
         $('headline').textContent = headline;
         $('modeDescription').textContent = description;
@@ -449,7 +451,7 @@
       function playSample() {
         const contentRoles = selected.filter(mode => mode !== 'translator');
         if (!contentRoles.length) contentRoles.push('translator');
-        const lines = contentRoles.map(role => sampleLines[role][exchange % sampleLines[role].length]);
+        const lines = contentRoles.map(role => sampleLines[role] || sampleLines[exchange % 2 ? 'roast' : 'compliment']).map(set => set[exchange % set.length]);
         const english = lines.map(([en]) => en).join(' ');
         const spanish = lines.map(([, es]) => es).join(' ');
         print(selectedLabel() + ' › ' + english + (selected.includes('translator') ? '\nES › ' + spanish : ''));
@@ -459,7 +461,7 @@
 
       function applyModes(requested) {
         if (requested.some(mode => !modeNames.includes(mode))) {
-          return print('Choose greeter, translator, compliment or roast.', 'error');
+          return print('Choose greeter, translator, compliment, roast, mix or operator.', 'error');
         }
         if (desk) {
           if (reachyActive()) return print('Stop Reachy first, then choose another mode.', 'error');
@@ -495,7 +497,7 @@
         if (!c) return;
         print(`reachy › ${raw}`, 'prompt');
         if (desk) {
-          if (c === 'help') return print('Pick a mode: mode greeter | mode compliment | mode roast | mode translator. Then start or stop. status shows his checks.');
+          if (c === 'help') return print('Pick a mode: mode greeter | compliment | roast | mix | operator | translator. Then start or stop. status shows his checks.');
           if (c === 'start') return liveStart();
           if (c === 'stop') return liveStop();
           if (c === 'status') return print(liveSummary());
@@ -540,7 +542,7 @@
       $('startButton').addEventListener('click',()=>command('start'));$('stopButton').addEventListener('click',()=>command('stop'));
 
       // ---- Live control: only when this page is served by ./scripts/desk.sh (http://127.0.0.1:8790) ----
-      const MODE_NAMES = { greeter: 'Greeter (check-in)', compliment: 'Compliments', roast: 'Roast', translator: 'Translator' };
+      const MODE_NAMES = { greeter: 'Greeter (check-in)', compliment: 'Compliments', roast: 'Roast', mix: 'Mix', operator: 'Operator', translator: 'Translator' };
       const LOOK_TEXT = { at_someone: 'Looking at someone', sees_someone: 'Sees someone · turning to them', nobody: 'Nobody in view' };
       const CHECK_TEXT = { ok: 'OK', fail: 'Failed', wait: 'Checking…' };
       let printed = { run: -1, count: 0 }, mirrorTriedAt = 0, viewOn = false, visionTimer = null;
@@ -578,11 +580,13 @@
         $('modeTitle').textContent = 'Choose a mode';
         $('modeCount').textContent = active ? (s.ready || s.running ? 'running' : 'starting') : 'one at a time';
         buttons.forEach(b => { b.setAttribute('aria-pressed', String(selected.includes(b.dataset.mode))); b.disabled = active; });
-        const [headline, description] = roleCopy[mode || ''];
+        const [headline, description] = roleCopy[mode || ''] || ({ mix: ['Sweet or savage?', ''], operator: ['You call it.', ''] })[mode] || ['', ''];
         $('headline').textContent = headline;
         $('modeDescription').textContent = mode === 'greeter'
           ? 'Checks guests in from their Luma QR code and welcomes them by name. Needs the Luma scanner tab open.'
           : mode === 'compliment' ? 'Compliments everyone who walks up. "Reachy, be quiet" / "wake up" / "do a dance".'
+ : mode === 'mix' ? 'For each person he picks at random: a compliment or a roast of their outfit. You can still press either button.'
+          : mode === 'operator' ? 'He waits for you: press Give a compliment or Roast them under his camera. Switch to Auto to let him choose.'
           : mode === 'roast' ? 'A friendly roast of each guest\'s outfit (clothes only). "Reachy, be quiet" / "wake up" / "do a dance".'
           : mode === 'translator' ? 'Relays between two people on his left and right, with a live transcript.' : description;
         $('subhead').textContent = active ? 'His camera is on the left: boxes show who he sees and any phone held up.' : 'Start Reachy in one mode. While he runs, his camera shows here.';
@@ -646,7 +650,7 @@
         printed = { run: s.run, count: s.line_count };
         $('usbRow').hidden = false; $('motorsRow').hidden = false;
         $('commandInput').placeholder = 'Try: start, stop, status, mode compliment';
-        document.querySelector('.examples').textContent = 'mode greeter | compliment | roast | translator  ·  start  ·  stop  ·  status';
+        document.querySelector('.examples').textContent = 'mode greeter | compliment | roast | mix | operator | translator  ·  start  ·  stop  ·  status';
         print('Connected to Reachy on this Mac. Choose a mode and press Start Reachy.');
       }
 
@@ -687,15 +691,18 @@
         $('complimentActions').hidden = !canCompliment;
         const roasting = v.mode === 'roast';
         $('complimentButton').textContent = roasting ? 'Roast them' : 'Give a compliment';
+        $('roastButton').hidden = !(v.actions || []).includes('roast');
+        $('autoSwitch').hidden = v.auto === undefined;
+        document.querySelectorAll('#autoSwitch [data-auto]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.auto === '1') === !!v.auto)));
         $('roastLevel').hidden = !v.roast_level;
         document.querySelectorAll('#roastLevel [data-level]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.level) === v.roast_level)));
         if (canCompliment) {
           const said = $('cameraSaid'), last = v.last_compliment;
           said.replaceChildren();
           if (last) {
-            said.append('Last: ', Object.assign(document.createElement('q'), { textContent: last.text }));
+            said.append(last.kind === 'roast' ? 'Last roast: ' : 'Last compliment: ', Object.assign(document.createElement('q'), { textContent: last.text }));
             said.append(Object.assign(document.createElement('small'), { textContent: `${last.ago_s} s ago${last.manual ? ' · from this button' : ''}${last.generic ? ' · general line (no outfit seen)' : ''}` }));
-          } else said.textContent = roasting ? 'No roasts yet.' : 'No compliments yet.';
+          } else said.textContent = roasting ? 'No roasts yet.' : v.mode === 'operator' ? 'Waiting for you to press a button.' : v.mode === 'mix' ? 'Nothing yet.' : 'No compliments yet.';
         }
       }
       $('cameraImg').addEventListener('error', () => { $('cameraImg').removeAttribute('src'); });
@@ -704,6 +711,18 @@
         print(r.message || (r.ok ? 'Done.' : 'Could not change the level.'), r.ok ? 'response' : 'error');
         vision();
       }));
+      document.querySelectorAll('#autoSwitch [data-auto]').forEach(b => b.addEventListener('click', async () => {
+        const r = await post('/action/auto', { on: b.dataset.auto === '1' });
+        print(r.message || (r.ok ? 'Done.' : 'Could not switch.'), r.ok ? 'response' : 'error');
+        vision();
+      }));
+      $('roastButton').addEventListener('click', async () => {
+        const b = $('roastButton');
+        b.disabled = true;
+        const r = await post('/action/roast');
+        print(r.ok ? (r.message || 'On it.') : (r.message || 'Could not do that.'), r.ok ? 'response' : 'error');
+        setTimeout(() => { b.disabled = false; }, 2000);
+      });
       $('complimentButton').addEventListener('click', async () => {
         const b = $('complimentButton');
         b.disabled = true;

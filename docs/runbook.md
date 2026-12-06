@@ -11,6 +11,7 @@ Run `cd ~/Projects/reachy-mini && ./scripts/desk.sh` once and leave the window o
 - **Start and stop:** pick a mode (Greeter = check-in, Translator, Compliments), press **Start Reachy**, and watch the ready checks turn OK. **Stop Reachy** stops him before you power off.
 - **His camera:** while he runs, the top of the page shows what he sees. The orange box is the face he's looking at; a green box means a phone is held up and he's keeping it centred for the QR scan. The last check-in result shows underneath.
 - **Roast mode** works the same way, but he teases the outfit (clothes and style only), and the button says **Roast them**. Next to it, **Playful / Spicy / Savage** changes how harsh he is, straight away. If a guest looks upset or asks him to stop, he apologises and gives a real compliment.
+- **Mix and Operator modes:** under his camera there's **Give a compliment**, **Roast them**, the roast level, and **Auto / Manual**. Auto (Mix) means he picks a compliment or a roast for each person himself. Manual (Operator) means he only does one when you press a button.
 - **Compliment mode:** the amber box is the part of the person he compliments and rates (only that part goes to the vision model). If it's missing, the guest is too close; ask them to step back. **Give a compliment** makes him give one now, and the line he said shows next to it. It won't work while he's in quiet mode.
 - **Plugging in:** the page notices on its own when his USB is plugged in.
 
