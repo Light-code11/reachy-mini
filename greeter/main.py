@@ -21,6 +21,7 @@ from greeter.compliment import crop_below_face, rate_outfit, suggest_compliment
 from greeter.config import Settings, load_settings
 from greeter.event_info import build_instructions, fetch_event_text
 from greeter.greeter import Greeter
+from greeter.liveview import LiveView, make_view_app
 from greeter.phone import PhoneLock, head_yaw_pitch, load_detector
 from greeter.robot import Moves
 from greeter.server import make_app, start_server
@@ -63,8 +64,19 @@ async def scan_loop(queue: asyncio.Queue[ScanResult], greeter: Greeter, on_scan=
     while True:
         result = await queue.get()
         if on_scan:
-            on_scan()
+            on_scan(result)
         await greeter.handle_scan(result)
+
+
+async def start_live_view(settings: Settings, view: LiveView):
+    """Serve what Reachy sees to the Field Desk. If the port is taken, carry on without it."""
+    try:
+        runner = await start_server(make_view_app(view), settings.view_port)
+    except OSError as e:
+        log.warning("camera view off: port %d busy (%s)", settings.view_port, e)
+        return None
+    log.info("camera view on http://127.0.0.1:%d/camera.mjpg", settings.view_port)
+    return runner
 
 
 async def run_translator(settings: Settings) -> None:
@@ -159,11 +171,15 @@ async def run_translator(settings: Settings) -> None:
 
         voice.on_connected = start_setup
         voice.set_listening(True)
+        view = LiveView("translator", mini.media.get_frame, detector.detect)  # in memory only, never saved
+        view_runner = await start_live_view(settings, view)
         log.info("translator ready")
         try:
-            await voice.run()
+            await asyncio.gather(voice.run(), view.run())
         finally:
             await page.cleanup()
+            if view_runner:
+                await view_runner.cleanup()
             try:
                 async with httpx.AsyncClient(timeout=3.0) as client:
                     await client.post(f"{settings.daemon_url}/api/media/tracking/disable")
@@ -243,10 +259,15 @@ async def run_complimenter(settings: Settings) -> None:
                 await comp.handle_face(bool(found), now, can_prompt=not voice.speaking())  # room chatter doesn't block
                 await asyncio.sleep(0.25)
 
+        view = LiveView("compliment", mini.media.get_frame, detector.detect,  # in memory only, never saved
+                        note=lambda: "quiet (say \"Reachy, wake up\")" if comp.quiet else ("dancing" if comp.dancing else None))
+        view_runner = await start_live_view(settings, view)
         log.info("complimenter ready")
         try:
-            await asyncio.gather(voice.run(), speech.run(), faces())
+            await asyncio.gather(voice.run(), speech.run(), faces(), view.run())
         finally:
+            if view_runner:
+                await view_runner.cleanup()
             try:
                 async with httpx.AsyncClient(timeout=3.0) as client:
                     await client.post(f"{settings.daemon_url}/api/media/tracking/disable")
@@ -341,17 +362,27 @@ async def amain() -> None:
         voice.on_guest_speech = heard_someone
         greeter.conversation_active = lambda: voice.active_within(10.0)
 
+        view = LiveView("greeter", mini.media.get_frame, detector.detect, phone_lock)  # in memory only, never saved
+        view_runner = await start_live_view(settings, view)
+
+        def on_scan(result: ScanResult) -> None:
+            view.note_scan(result.kind)
+            if phone_lock is not None:
+                phone_lock.note_scan()
+
         scans: asyncio.Queue[ScanResult] = asyncio.Queue()
         runner = await start_server(make_app(scans, ROOT / "logs" / "scanner-debug.log"), settings.server_port)
         log.info("greeter ready on http://127.0.0.1:%d", settings.server_port)
         try:
             await asyncio.gather(
                 voice.run(), speech.run(), face_loop(settings, greeter, presence),
-                scan_loop(scans, greeter, on_scan=phone_lock.note_scan if phone_lock else None),
+                scan_loop(scans, greeter, on_scan=on_scan), view.run(),
                 *([phone_lock.run()] if phone_lock else []),
             )
         finally:
             await runner.cleanup()
+            if view_runner:
+                await view_runner.cleanup()
             # Leave the robot still: stop the daemon's head tracking we turned on at startup.
             try:
                 async with httpx.AsyncClient(timeout=3.0) as client:

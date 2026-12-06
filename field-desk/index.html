@@ -192,6 +192,23 @@
       .service-list > div { flex-wrap: wrap; gap: 0 5px; padding-block: 3px; font-size: 12px; }
       .service-list dd { font-size: 11px; }
     }
+    /* Live control (served by ./scripts/desk.sh): what Reachy sees, in place of the headline. */
+    .camera-view{grid-column:1;grid-row:1/3;align-self:stretch;min-height:0;margin:0;display:flex;flex-direction:column;gap:7px;padding:4px 0;z-index:1}
+    .camera-view[hidden],.hero-copy[hidden],.connection-button[hidden]{display:none}
+    .camera-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#c85a30;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+    .camera-head span:last-child{color:var(--muted);letter-spacing:.04em;text-transform:none}
+    .camera-frame{position:relative;flex:1;min-height:0;background:#20211f;border-radius:2px;overflow:hidden;display:grid;place-items:center;color:#c9c9c2;font-size:13px}
+    .camera-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .camera-status{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;color:#555651}
+    .camera-status .look{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:600}
+    .camera-status .look::before{content:"";width:8px;height:8px;border-radius:50%;background:#9a9a94}
+    .camera-status .look[data-look="at_someone"]::before{background:#d96735;box-shadow:0 0 0 4px #d9673533}
+    .camera-status .look[data-look="sees_someone"]::before{background:#e8a27f}
+    .camera-status .phone{color:#456649;font-weight:600}
+    .service-list dd.ok{color:#4d815c}.service-list dd.fail{color:#b84e3a}
+    .transcript-link{color:#b94e26}
+    @media(min-width:761px){main.live-view{grid-template-rows:minmax(250px,1.3fr) minmax(240px,1fr) minmax(100px,.45fr) 15px}.heading.live-view{grid-template-columns:minmax(0,1.6fr) minmax(0,.6fr)}}
+    @media(max-width:760px){.camera-view{grid-row:1;max-height:230px}.camera-status{font-size:11px}}
   </style>
 </head>
 <body>
@@ -292,6 +309,11 @@
           </figcaption>
         </figure>
         <div class="hero-copy"><div class="eyebrow">REACHY MINI / FIELD DESK</div><h1 id="headline">Welcome, in two languages.</h1><div class="lede" id="subhead">Pair two roles for Reachy to try in one session.</div></div>
+        <figure class="camera-view" id="cameraView" hidden>
+          <figcaption class="camera-head"><span id="cameraTitle">What Reachy sees</span><span id="cameraFaces"></span></figcaption>
+          <div class="camera-frame"><span id="cameraWait">Waiting for his camera…</span><img id="cameraImg" alt="Reachy's camera, with boxes around faces and phones"></div>
+          <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
+        </figure>
         <button class="connection-button" id="checkConnection" type="button">Mirror local Reachy</button>
       </div>
       <div class="main-grid" id="modes">
@@ -312,10 +334,12 @@
             <span class="ready-offline" id="readyState">Offline</span>
           </header>
           <dl class="service-list">
+            <div id="usbRow" hidden><dt>USB</dt><dd id="usbStatus">Unchecked</dd></div>
+            <div id="motorsRow" hidden><dt>Motors</dt><dd id="motorsStatus">Unchecked</dd></div>
             <div><dt>Robot pose</dt><dd id="poseStatus">Disconnected</dd></div>
-            <div><dt>Camera</dt><dd>Unchecked</dd></div>
-            <div><dt>Audio</dt><dd>Unchecked</dd></div>
-            <div><dt>Voice service</dt><dd>Unchecked</dd></div>
+            <div><dt>Camera</dt><dd id="cameraStatus">Unchecked</dd></div>
+            <div><dt>Audio</dt><dd id="micStatus">Unchecked</dd></div>
+            <div><dt>Voice service</dt><dd id="voiceStatus">Unchecked</dd></div>
           </dl>
         </aside>
       </div>
@@ -328,7 +352,8 @@
     (()=>{
       const buttons = [...document.querySelectorAll('.mode[data-mode]')];
       const modeNames = buttons.map(button => button.dataset.mode);
-      const maxModes = 2;
+      let maxModes = 2;
+      let live = null; // status from ./scripts/desk.sh when the page is served by it; null = preview only
       let selected = buttons.filter(button => button.getAttribute('aria-pressed') === 'true')
         .map(button => button.dataset.mode);
       let running = false;
@@ -362,14 +387,19 @@
       const connection = createPoseConnection(viewer, (state, message) => {
         const live = state === 'live';
         const connecting = state === 'connecting';
-        $('topStatus').dataset.state = live ? 'ready' : 'offline';
-        $('topStatusText').textContent = live ? 'Live · pose mirror' : connecting ? 'Connecting…' : 'Offline · demo motion';
-        $('readyState').textContent = live ? 'Pose only' : connecting ? 'Connecting' : 'Offline';
-        $('readyState').dataset.live = String(live);
+        if (!desk) {
+          $('topStatus').dataset.state = live ? 'ready' : 'offline';
+          $('topStatusText').textContent = live ? 'Live · pose mirror' : connecting ? 'Connecting…' : 'Offline · demo motion';
+        }
+        if (!desk) {
+          $('readyState').textContent = live ? 'Pose only' : connecting ? 'Connecting' : 'Offline';
+          $('readyState').dataset.live = String(live);
+        }
         $('poseStatus').textContent = live ? 'Receiving' : connecting ? 'Connecting' : 'Disconnected';
         $('checkConnection').textContent = live ? 'Disconnect mirror' : connecting ? 'Cancel connection' : 'Mirror local Reachy';
-        print(message);
+        if (!desk || state !== 'connecting') print(message);
       });
+      let desk = false; // true once ./scripts/desk.sh answers
 
       function selectedLabel() {
         return buttons.filter(button => selected.includes(button.dataset.mode))
@@ -377,6 +407,7 @@
       }
 
       function renderModes() {
+        if (desk) return renderLive();
         const [headline, description] = roleCopy[selected.join('+')];
         buttons.forEach(button => button.setAttribute('aria-pressed', String(selected.includes(button.dataset.mode))));
         $('headline').textContent = headline;
@@ -403,6 +434,14 @@
         if (requested.some(mode => !modeNames.includes(mode))) {
           return print('Choose greeter, translator or compliment.', 'error');
         }
+        if (desk) {
+          if (reachyActive()) return print('Stop Reachy first, then choose another mode.', 'error');
+          if (!requested.length) return; // keep one mode chosen
+          if (requested.length > 1) requested = requested.slice(-1); // the real Reachy runs one mode at a time
+          selected = modeNames.filter(mode => requested.includes(mode));
+          renderModes();
+          return print('Selected mode: ' + selectedLabel());
+        }
         const next = modeNames.filter(mode => requested.includes(mode));
         if (next.length > maxModes) {
           const message = 'Choose up to two modes. Turn one off to make room.';
@@ -428,6 +467,13 @@
         const c = raw.trim().toLowerCase();
         if (!c) return;
         print(`reachy › ${raw}`, 'prompt');
+        if (desk) {
+          if (c === 'help') return print('Pick a mode: mode greeter | mode compliment | mode translator. Then start or stop. status shows his checks.');
+          if (c === 'start') return liveStart();
+          if (c === 'stop') return liveStop();
+          if (c === 'status') return print(liveSummary());
+          if (c === 'sample') return print('sample is for the offline preview. Start Reachy to see the real thing.', 'error');
+        }
         if (c === 'help') return print('Set one or two roles: mode greeter translator. Names: greeter, translator, compliment. Clear with mode none. Preview: start, sample, stop. Inspect with status.');
         if (c === 'status') {
           const source = connection.connected ? 'live pose mirror' : 'offline demo';
@@ -465,6 +511,151 @@
       $('clearConsole').addEventListener('click',()=>{log.replaceChildren();print('Console cleared.')});
       $('checkConnection').addEventListener('click', connection.toggle);
       $('startButton').addEventListener('click',()=>command('start'));$('stopButton').addEventListener('click',()=>command('stop'));
+
+      // ---- Live control: only when this page is served by ./scripts/desk.sh (http://127.0.0.1:8790) ----
+      const MODE_NAMES = { greeter: 'Greeter (check-in)', compliment: 'Compliments', translator: 'Translator' };
+      const LOOK_TEXT = { at_someone: 'Looking at someone', sees_someone: 'Sees someone · turning to them', nobody: 'Nobody in view' };
+      const CHECK_TEXT = { ok: 'OK', fail: 'Failed', wait: 'Checking…' };
+      let printed = { run: -1, count: 0 }, mirrorTriedAt = 0, viewOn = false, visionTimer = null;
+      const reachyActive = () => !!live && (live.running || live.starting || live.ready || live.busy);
+      const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+        .then(r => r.json()).catch(() => ({ ok: false, message: 'The desk server is not responding. Is ./scripts/desk.sh still open?' }));
+
+      function liveSummary() {
+        if (!live) return 'Desk server offline.';
+        const state = live.busy ? 'stopping' : live.starting ? 'starting' : live.ready ? 'running' : live.running ? 'running (started from a terminal)' : 'stopped';
+        return `Reachy: ${state}${live.mode ? ' · ' + MODE_NAMES[live.mode] : ''} · USB ${live.usb ? 'connected' : 'not connected'}.`;
+      }
+      async function liveStart() {
+        if (!selected.length) return print('Choose a mode first.', 'error');
+        if (!live.usb) return print("Reachy's USB isn't connected. Plug him in and switch his power on.", 'error');
+        print(`Starting Reachy in ${MODE_NAMES[selected[0]]} mode. The first start after a reboot can take a few minutes.`);
+        const r = await post('/start', { mode: selected[0] });
+        if (!r.ok) print(r.message || 'Could not start.', 'error');
+        poll();
+      }
+      async function liveStop() {
+        print('Stopping Reachy…');
+        const r = await post('/stop');
+        print(r.message || (r.ok ? 'Stopped.' : 'Could not stop.'), r.ok ? 'response' : 'error');
+        poll();
+      }
+      function setCheck(id, state, idle) {
+        const el = $(id);
+        el.className = state === 'ok' ? 'ok' : state === 'fail' ? 'fail' : '';
+        el.textContent = state ? CHECK_TEXT[state] : idle;
+      }
+      function renderLive() {
+        const s = live, active = reachyActive();
+        const mode = selected[0];
+        $('modeTitle').textContent = 'Choose a mode';
+        $('modeCount').textContent = active ? (s.ready || s.running ? 'running' : 'starting') : 'one at a time';
+        buttons.forEach(b => { b.setAttribute('aria-pressed', String(selected.includes(b.dataset.mode))); b.disabled = active; });
+        const [headline, description] = roleCopy[mode || ''];
+        $('headline').textContent = headline;
+        $('modeDescription').textContent = mode === 'greeter'
+          ? 'Checks guests in from their Luma QR code and welcomes them by name. Needs the Luma scanner tab open.'
+          : mode === 'compliment' ? 'Compliments everyone who walks up. "Reachy, be quiet" / "wake up" / "do a dance".'
+          : mode === 'translator' ? 'Relays between two people on his left and right, with a live transcript.' : description;
+        $('subhead').textContent = active ? 'His camera is on the left: boxes show who he sees and any phone held up.' : 'Start Reachy in one mode. While he runs, his camera shows here.';
+        $('startButton').textContent = 'Start Reachy';
+        $('stopButton').textContent = 'Stop Reachy';
+        $('startButton').disabled = active || !mode || !s.usb;
+        $('stopButton').disabled = s.busy || !(s.running || s.starting || s.ready);
+        const hint = $('startHint');
+        hint.replaceChildren();
+        if (s.transcript_url && s.ready) {
+          hint.append('Live transcript: ');
+          const a = Object.assign(document.createElement('a'), { href: s.transcript_url, target: '_blank', rel: 'noopener', className: 'transcript-link', textContent: s.transcript_url });
+          hint.append(a);
+        } else {
+          hint.textContent = !s.usb && !active ? "Plug in Reachy's USB and switch him on. This page notices by itself."
+            : s.starting ? 'Starting… the first start after a reboot can take a few minutes.'
+            : s.ready || s.running ? 'Running. Stop him here before you power him off.'
+            : 'Ready to start.';
+        }
+        const state = s.busy ? 'Stopping…' : s.starting ? `Starting · ${MODE_NAMES[s.mode] || ''}` : s.ready ? `Running · ${MODE_NAMES[s.mode]}` : s.running ? 'Running' : s.usb ? 'Stopped · USB connected' : 'Stopped · USB not connected';
+        $('topStatus').dataset.state = (s.ready || s.running) ? 'ready' : 'offline';
+        $('topStatusText').textContent = state;
+        $('sessionLabel').textContent = s.ready || s.running ? `Reachy running${s.mode ? ' · ' + MODE_NAMES[s.mode] : ''}` : 'Reachy stopped';
+        $('readyState').textContent = s.ready || s.running ? 'Live' : s.starting ? 'Checking' : 'Stopped';
+        $('readyState').dataset.live = String(!!(s.ready || s.running));
+        const c = s.checks || {};
+        setCheck('usbStatus', s.usb ? 'ok' : 'fail', '');
+        $('usbStatus').textContent = s.usb ? 'Connected' : 'Not connected';
+        setCheck('motorsStatus', c.motors, 'Not started');
+        setCheck('cameraStatus', c.camera, 'Not started');
+        setCheck('micStatus', c.mic, 'Not started');
+        setCheck('voiceStatus', c.voice, 'Not started');
+      }
+      function printOutput(s) {
+        if (s.run !== printed.run) printed = { run: s.run, count: Math.max(0, s.line_count - s.lines.length) };
+        const first = s.line_count - s.lines.length;
+        for (let i = Math.max(printed.count, first); i < s.line_count; i++) {
+          const line = s.lines[i - first];
+          if (line.trim()) print(line.trim(), line.includes('✘') ? 'error' : 'response');
+        }
+        printed.count = s.line_count;
+      }
+      async function poll() {
+        let s;
+        try { s = await (await fetch('/status', { cache: 'no-store' })).json(); }
+        catch { if (desk) { $('topStatusText').textContent = 'Desk server offline'; $('topStatus').dataset.state = 'offline'; } return; }
+        if (!desk) enterLive(s);
+        const wasActive = reachyActive();
+        live = s;
+        if (s.mode && !selected.includes(s.mode)) selected = [s.mode];
+        printOutput(s);
+        renderModes();
+        const on = s.ready || s.running;
+        if (on && !connection.active && Date.now() - mirrorTriedAt > 15000) { mirrorTriedAt = Date.now(); connection.toggle(); }
+        if (!on && wasActive && connection.active) connection.toggle();
+        setView(on);
+      }
+      function enterLive(s) {
+        desk = true; maxModes = 1;
+        selected = [s.mode || selected.find(m => m === 'greeter') || 'greeter'];
+        printed = { run: s.run, count: s.line_count };
+        $('usbRow').hidden = false; $('motorsRow').hidden = false;
+        $('commandInput').placeholder = 'Try: start, stop, status, mode compliment';
+        document.querySelector('.examples').textContent = 'mode greeter | compliment | translator  ·  start  ·  stop  ·  status';
+        print('Connected to Reachy on this Mac. Choose a mode and press Start Reachy.');
+      }
+
+      // His camera, with face and phone boxes, from his app at :8781 (only while he's running).
+      function setView(on) {
+        if (on === viewOn) return;
+        viewOn = on;
+        $('cameraView').hidden = !on;
+        document.querySelector('main').classList.toggle('live-view', on);
+        document.querySelector('.heading').classList.toggle('live-view', on);
+        document.querySelector('.hero-copy').hidden = on;
+        $('checkConnection').hidden = on;
+        clearInterval(visionTimer);
+        if (on) { vision(); visionTimer = setInterval(vision, 1000); }
+        else { $('cameraImg').removeAttribute('src'); $('cameraWait').hidden = false; }
+      }
+      async function vision() {
+        const base = (live && live.view_url) || 'http://127.0.0.1:8781';
+        let v;
+        try { v = await (await fetch(base + '/vision', { cache: 'no-store' })).json(); }
+        catch { $('cameraWait').textContent = "Waiting for Reachy's app…"; $('cameraWait').hidden = false; $('cameraImg').removeAttribute('src'); return; }
+        const img = $('cameraImg');
+        if (!img.getAttribute('src')) img.src = base + '/camera.mjpg?t=' + Date.now();
+        $('cameraWait').hidden = v.camera;
+        $('cameraWait').textContent = 'Waiting for his camera…';
+        if (v.mode && !selected.includes(v.mode) && !(live && live.mode)) { selected = [v.mode]; renderModes(); }
+        $('cameraTitle').textContent = v.mode === 'greeter' ? 'Check-in camera · hold the QR code here' : 'What Reachy sees';
+        $('cameraFaces').textContent = v.faces === 1 ? '1 face' : `${v.faces} faces`;
+        $('cameraLook').textContent = LOOK_TEXT[v.looking] || '';
+        $('cameraLook').dataset.look = v.looking;
+        $('cameraPhone').textContent = v.phone ? 'Phone held up · keeping it centred' : (v.mode === 'greeter' && !v.phone_lock ? 'Phone tracking off (run ./scripts/get_phone_model.sh)' : '');
+        $('cameraScan').textContent = v.last_scan ? `Last scan: ${v.last_scan.text} · ${v.last_scan.ago_s} s ago` : (v.mode === 'greeter' ? 'No scans yet' : '');
+        $('cameraNote').textContent = v.note ? 'Reachy is ' + v.note : '';
+      }
+      $('cameraImg').addEventListener('error', () => { $('cameraImg').removeAttribute('src'); });
+
+      if (location.protocol.startsWith('http')) { poll(); setInterval(poll, 1500); }
       window.addEventListener('online',()=>print('Browser network restored. Retry the connection check.'));window.addEventListener('offline',()=>print('Browser is offline.','error'));
     })();
   </script>

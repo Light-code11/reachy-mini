@@ -12,9 +12,16 @@ There are three modes:
 
 Stop any mode with **Ctrl+C** in the start window, or `./scripts/stop.sh` from any terminal. Always stop him before you power Reachy off or unplug him.
 
-## Try the Field Desk in a browser
+**Field Desk (buttons instead of commands).** Run `./scripts/desk.sh` and leave the window open. It opens http://127.0.0.1:8790, where you can:
+- start Reachy in any mode, and stop him
+- watch each startup check (USB, motors, camera, mic, voice)
+- see what his camera sees while he runs, with a box on the face he's looking at and on any phone held up for a QR scan, plus the last check-in result.
 
-Download or clone the repository, then open `field-desk/index.html` in your browser. You can try the demo without a robot, Python or an API key.
+It notices on its own when you plug Reachy in. Closing the desk doesn't stop Reachy.
+
+## Try the Field Desk without a robot
+
+Download or clone the repository, then open `field-desk/index.html` in your browser. Opened as a file, it's an offline demo: no robot, Python or API key needed. To control a real Reachy, use `./scripts/desk.sh` instead (above).
 
 Choose up to two modes and click **Start preview**. For example, **Greeter** and **Translator** welcome a guest in English and Spanish. Type `sample` in the operator console for another scripted exchange, or `help` to see the commands.
 
@@ -78,6 +85,7 @@ Set `EVENT_URL` (the public Luma event page) and `EVENT_NAME` in `.env`. Reachy 
 ## Privacy
 
 - Camera frames stay in memory and are never saved.
+- The Field Desk's camera view streams only to this Mac (127.0.0.1:8781), and only while the page is open.
 - Only a crop from the shoulders down goes to the vision model. Other people's faces are blacked out first.
 - Voice audio streams to OpenAI's realtime API.
 - `logs/` (which holds transcripts and guest names) is git-ignored.

@@ -62,7 +62,9 @@ async def test_lock_follows_phone_hints_once_then_releases():
         rig.t = t; await lock.step()
     hints = [c for c in rig.calls if c[0] == "hint"]
     assert hints == [("hint", HINT_LINE)]  # once, after 6 s with no scan
+    assert lock.box == Box(1400, 500, 120, 240, 0.8)  # the Field Desk draws this
     rig.phones = []; rig.t = 9.0; await lock.step()
+    assert lock.box is None
     assert ("track", True) not in rig.calls  # brief dropout: stay locked
     rig.t = 10.5; await lock.step()
     assert rig.calls[-1] == ("track", True) and not lock.locked

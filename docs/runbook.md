@@ -5,6 +5,15 @@ Event: Codex Community Meetup | Melbourne (Reachy says "OpenAI Dev Day"), Sat 21
 
 Everything runs on the host MacBook with Reachy plugged in by USB **and** its own power adapter.
 
+## Field Desk (buttons instead of commands)
+
+Run `cd ~/Projects/reachy-mini && ./scripts/desk.sh` once and leave the window open. It opens http://127.0.0.1:8790.
+- **Start and stop:** pick a mode (Greeter = check-in, Translator, Compliments), press **Start Reachy**, and watch the ready checks turn OK. **Stop Reachy** stops him before you power off.
+- **His camera:** while he runs, the top of the page shows what he sees. The orange box is the face he's looking at; a green box means a phone is held up and he's keeping it centred for the QR scan. The last check-in result shows underneath.
+- **Plugging in:** the page notices on its own when his USB is plugged in.
+
+Closing the desk doesn't stop Reachy. `./scripts/start.sh` in a terminal works the same as before, and the desk still shows his camera.
+
 ## Quick start (does steps 2, 3 and 5 below, and checks each one)
 
 ```

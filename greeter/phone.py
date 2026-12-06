@@ -135,6 +135,7 @@ class PhoneLock:
         self._last_scan_at, self._busy, self._clock = last_scan_at, busy, clock
         self._read_head = read_head  # (yaw, pitch) in degrees right now, so locking on doesn't jerk the head
         self.locked = False
+        self.box: Box | None = None  # the phone he's aiming at, in camera pixels (for the Field Desk view)
         self._yaw = self._pitch = 0.0
         self._seen_since: float | None = None
         self._last_seen = -math.inf
@@ -154,6 +155,7 @@ class PhoneLock:
         phones = await asyncio.to_thread(self._detect, frame) if frame is not None else []
         if phones:
             phone = max(phones, key=lambda b: b.w * b.h)  # the closest one
+            self.box = phone
             self._last_seen = now
             if not self.locked:
                 self.locked = True
@@ -173,7 +175,9 @@ class PhoneLock:
                 self._last_hint = now
                 log.info("phone: held up %.0f s with no scan; giving a tip", held)
                 await self._say_hint(HINT_LINE)
-        elif self.locked and now - self._last_seen >= RELEASE_AFTER_S:
+        else:
+            self.box = None
+        if not phones and self.locked and now - self._last_seen >= RELEASE_AFTER_S:
             self.locked = False
             self._seen_since = None
             await self._set_tracking(True)
