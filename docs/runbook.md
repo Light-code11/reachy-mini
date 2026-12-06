@@ -5,12 +5,6 @@ Event: Codex Community Meetup | Melbourne (Reachy says "OpenAI Dev Day"), Sat 21
 
 Everything runs on the host MacBook with Reachy plugged in by USB **and** its own power adapter.
 
-## Control panel (buttons instead of commands)
-
-**Known issue: don't use the panel's Start buttons yet.** Starting from the panel crashes the robot software (a GStreamer plugin error). Start with `./scripts/start.sh` as usual; the panel's Stop button and status are fine.
-
-Run `cd ~/Projects/reachy-mini && ./scripts/panel.sh` once and leave the window open. The panel opens at http://127.0.0.1:8790. It shows whether Reachy's USB is connected and whether he's running. It has a Start button for each mode (check-in, compliments, translator), a Stop button, the startup checks as they happen, and a link to the live transcript in translator mode. Closing the panel doesn't stop Reachy; use its Stop button or `./scripts/stop.sh`.
-
 ## Quick start (does steps 2, 3 and 5 below, and checks each one)
 
 ```

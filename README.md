@@ -10,8 +10,6 @@ There are three modes:
 | **Compliment** | `./scripts/start.sh compliment` | Compliments everyone who walks up, with a specific detail ("Love that black jacket!"). |
 | **Translator** | `./scripts/start.sh translator` | Relays a conversation between two people on his left and right, each in their own language. A live transcript, always with English, is at http://127.0.0.1:8780. |
 
-**Control panel (in progress).** `./scripts/panel.sh` opens buttons at http://127.0.0.1:8790 to start any mode, stop Reachy, see the startup checks and open the live transcript. Known issue: starting from the panel currently crashes the robot software (a GStreamer plugin error), so start Reachy with `./scripts/start.sh` for now. The panel's Stop button and status work.
-
 Stop any mode with **Ctrl+C** in the start window, or `./scripts/stop.sh` from any terminal. Always stop him before you power Reachy off or unplug him.
 
 ## Try the Field Desk in a browser
