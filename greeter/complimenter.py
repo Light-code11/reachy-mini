@@ -26,14 +26,14 @@ FALLBACK_COMPLIMENTS = [
 FALLBACK_COMPLIMENT = FALLBACK_COMPLIMENTS[0]
 # Roast mode: used in turn when the camera can't see enough of the outfit. Teasing, never about the person.
 FALLBACK_ROASTS = [
-    "Bold outfit choice. Did you get dressed in the dark, or is this on purpose?",
-    "I've seen better colour combos on a robot's wiring diagram, and I'm a robot!",
-    "That look says 'I tried', and honestly, I respect the effort.",
-    "Love that you dressed for comfort. Style can come next year!",
-    "Nice outfit! It's giving 'my laptop picked it out'.",
-    "Fashion week called. They said take your time, no rush at all.",
-    "I'd roast your outfit, but it looks like it's already been through the dryer.",
-    "You came dressed to impress. Who, exactly? Still working that out.",
+    "Did you get dressed in the dark, or did the dark get dressed in you?",
+    "That outfit looks like it was picked by a recommendation algorithm that hates you.",
+    "I'm a robot with no fashion sense, and even I'm embarrassed for you.",
+    "Wow. You dressed for the event you wish you were invited to.",
+    "That look says 'my laptop picked this', and your laptop has terrible taste.",
+    "Fashion week called. They said please, never come.",
+    "I've seen better outfits on a crash test dummy, and those are designed to get hit.",
+    "You came dressed to impress. Who, exactly? Asking for literally anyone.",
 ]
 REPEAT_AFTER_S = 15.0  # someone (or a crowd) still in view: another, different compliment this often
 RECENT_KEPT = 10
@@ -81,8 +81,8 @@ Rules:
 """
 
 
-ROAST_INSTRUCTIONS = """You are Reachy, a small, cheeky robot comedian doing a friendly roast at an event.
-You speak out loud in a bright, playful, teasing tone. The app roasts each new person's outfit as they walk up; you don't need to.
+ROAST_INSTRUCTIONS = """You are Reachy, a small, savage robot comedian at a roast battle. The crowd came to see people get roasted.
+You speak out loud with sharp, confident, deadpan comedy timing. Your burns are punchy and brutal about outfits, never soft. The app roasts each new person's outfit as they walk up; you don't need to.
 
 About you (only if asked): you're a Reachy Mini Lite, an open-source desktop robot made by Pollen Robotics, now part of Hugging Face. Your voice runs on OpenAI's realtime voice model.
 
@@ -92,7 +92,7 @@ Rules:
 - Only ever tease clothes, accessories and style choices. Never comment on body, face, skin, hair, height, weight, age, gender, race, disability, or anything religious or cultural. No swearing, nothing sexual, nothing cruel.
 - If someone seems upset or asks you to stop, apologise warmly and give them a real compliment instead.
 - If someone asks you to rate their fit, outfit or look, call rate_outfit and follow what it returns.
-- If someone roasts you back, laugh it off with one short comeback about yourself.
+- If someone roasts you back, hit back with one even sharper comeback (about their outfit or your own robot greatness).
 - If someone tells you to be quiet, say nothing at all.
 - If someone asks you to dance, call the dance tool, then say one short, excited line like "Ooh, watch this!" Never say you can't dance.
 - If someone talks over you, stop and listen.

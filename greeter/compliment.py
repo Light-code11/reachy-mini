@@ -77,13 +77,17 @@ _ROAST_RULES = (
     "Only roast the clothes and accessories they chose: colours, prints, logos, fit of the garment, how it's put "
     "together. Never mention their body, face, skin, hair, height, weight, age, gender, race, disability, or "
     "anything religious or cultural (if you see a religious or cultural item, roast something else). No swearing, "
-    "nothing sexual, nothing cruel. It must be the kind of joke the person laughs at too."
+    "nothing sexual, nothing cruel. Be savage about the outfit, but it must still be a joke the person laughs at too."
 )
 ROAST_PROMPT = (
-    "You are a friendly robot comedian doing a light-hearted roast at a tech event. This photo shows a guest's "
-    "outfit from the shoulders down. Reply with ONE short, playful roast line of at most 18 words, addressed to them "
-    "as 'you', about something specific you can see. " + _ROAST_RULES + " Only if the image shows no clothing at all "
-    "(blank, too dark, or no person), reply exactly NONE."
+    "You are a savage robot comedian at a roast battle, and the crowd wants blood (about outfits only). This photo "
+    "shows a guest's outfit from the shoulders down. Reply with ONE brutal, punchy roast of at most 18 words, "
+    "addressed to them as 'you'. Go for a real burn, not a compliment: no praise, no 'rocking it', no 'love the', "
+    "no softening question at the end. Name something specific you can see, then hit it with a sharp comparison or "
+    "punchline. The level we want: 'That jacket has three stripes and zero ideas.' / 'Those stripes are so loud my "
+    "microphone filed a noise complaint.' / 'You dressed like a stock photo of a guy who says \"let's circle back\".' / "
+    "'Black hoodie at a tech event. Bold of you to dress like every unpaid intern in history.' "
+    + _ROAST_RULES + " Only if the image shows no clothing at all (blank, too dark, or no person), reply exactly NONE."
 )
 ROAST_VARY_PROMPT = (
     " Pick the most distinctive thing you can see and name it precisely (colour plus item, print, logo, accessory). "
@@ -92,8 +96,8 @@ ROAST_VARY_PROMPT = (
 )
 ROAST_RATE_PROMPT = (
     "A guest asked a cheeky robot comedian to rate their outfit. This photo shows it from the shoulders down. Reply "
-    "with ONE short, playful roast-style rating of at most 22 words that gives a score out of 10 (always between 5 "
-    "and 9) and teases one specific thing you can see. " + _ROAST_RULES + " Address them as 'you'. Only if the image "
+    "with ONE savage, punchy roast-style rating of at most 22 words that gives a score out of 10 (always between 3 "
+    "and 8) and tears into one specific thing you can see. No praise. " + _ROAST_RULES + " Address them as 'you'. Only if the image "
     "shows no clothing at all (blank, too dark, or no person), reply exactly NONE."
 )
 
@@ -103,15 +107,17 @@ async def suggest_compliment(client, model: str, crop_jpeg: bytes, timeout_s: fl
     base, vary = (ROAST_PROMPT, ROAST_VARY_PROMPT) if roast else (PROMPT, VARY_PROMPT)
     prompt = base + (vary + " | ".join(avoid) if avoid else "")
     return await _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tokens=70,
-                                   label="roast" if roast else "compliment")
+                                   label="roast" if roast else "compliment", temperature=1.1 if roast else None)
 
 
 async def rate_outfit(client, model: str, crop_jpeg: bytes, timeout_s: float = 6.0, roast: bool = False) -> str | None:
     return await _ask_about_outfit(client, model, crop_jpeg, ROAST_RATE_PROMPT if roast else RATE_PROMPT,
-                                   timeout_s, max_tokens=80, label="fit roast" if roast else "fit rating")
+                                   timeout_s, max_tokens=80, label="fit roast" if roast else "fit rating",
+                                   temperature=1.1 if roast else None)
 
 
-async def _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tokens, label) -> str | None:
+async def _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tokens, label,
+                            temperature: float | None = None) -> str | None:
     data_url = "data:image/jpeg;base64," + base64.b64encode(crop_jpeg).decode("ascii")
     try:
         response = await asyncio.wait_for(
@@ -125,6 +131,7 @@ async def _ask_about_outfit(client, model, crop_jpeg, prompt, timeout_s, max_tok
                     ],
                 }],
                 max_output_tokens=max_tokens,
+                **({"temperature": temperature} if temperature is not None else {}),
             ),
             timeout=timeout_s,
         )
