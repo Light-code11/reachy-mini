@@ -19,6 +19,8 @@ from typing import Any, Callable, Sequence
 import numpy as np
 from aiohttp import web
 
+from greeter.compliment import brighten_if_dark
+
 log = logging.getLogger(__name__)
 
 STREAM_W = 960            # stream width in pixels (the camera is 1920 wide)
@@ -63,9 +65,7 @@ def draw(frame: np.ndarray, seen: Seen, phone: Any = None, phone_locked: bool = 
 
     scale = STREAM_W / frame.shape[1]
     out = cv2.resize(frame, (STREAM_W, round(frame.shape[0] * scale)), interpolation=cv2.INTER_AREA)
-    mean = float(out.mean())
-    if mean < DIM_BELOW:  # a dark room: brighten the operator's copy only (detection uses the real frame)
-        out = cv2.convertScaleAbs(out, alpha=min(MAX_GAIN, TARGET_MEAN / max(mean, 1.0)), beta=0)
+    out = brighten_if_dark(out, DIM_BELOW, TARGET_MEAN, MAX_GAIN)  # a dark room: the page's copy (detection uses the real frame)
     target = max(seen.faces, key=lambda b: b[2] * b[3]) if seen.faces else None
     state = looking(seen)
     for box in seen.faces:

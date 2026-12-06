@@ -47,13 +47,29 @@ def clothing_box(shape: tuple, faces: list) -> tuple[int, int, int, int] | None:
     return left, top, right, height
 
 
+def brighten_if_dark(img: np.ndarray, dim_below: float = 70.0, target: float = 100.0, max_gain: float = 4.0) -> np.ndarray:
+    """A brighter copy of a dark image (up to 4x); bright enough images come back unchanged.
+
+    In a dim room the raw camera crop is nearly black, and the vision model then says it sees no clothing.
+    """
+    mean = float(img.mean()) if img.size else 0.0
+    if mean >= dim_below:
+        return img
+    import cv2
+
+    return cv2.convertScaleAbs(img, alpha=min(max_gain, target / max(mean, 1.0)), beta=0)
+
+
 def crop_below_face(frame: np.ndarray, faces: list) -> np.ndarray | None:
-    """Return the region below the largest face's chin, or None (never a crop that could include a face)."""
+    """Return the region below the largest face's chin (brightened if the room is dark), or None.
+
+    Never a crop that could include a face.
+    """
     box = clothing_box(frame.shape, faces)
     if box is None:
         return None
     left, top, right, bottom = box
-    return frame[top:bottom, left:right]
+    return brighten_if_dark(frame[top:bottom, left:right])
 
 
 RATE_PROMPT = (

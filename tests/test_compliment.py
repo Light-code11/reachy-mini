@@ -125,3 +125,12 @@ def test_roast_levels_get_harsher_but_keep_the_rules():
     for level in (1, 2, 3):
         assert "Never mention their body, face, skin, hair" in roast_prompt(level)
         assert "Never comment on body, face, skin, hair" in roast_instructions(level)
+
+
+def test_dark_crops_are_brightened_before_the_vision_model():
+    frame = np.full((1080, 1920, 3), 20, np.uint8)
+    crop = crop_below_face(frame, [Face(bbox=(900, 200, 120, 120), right_eye=(0, 0), left_eye=(0, 0), nose=(0, 0))])
+    assert crop is not None and crop.mean() > 60 and frame.mean() == 20
+    bright = np.full((200, 200, 3), 150, np.uint8)
+    from greeter.compliment import brighten_if_dark
+    assert brighten_if_dark(bright) is bright
