@@ -39,6 +39,7 @@ class Greeter:
         self._event_name = event_name
         self._tasks: set[asyncio.Task] = set()
         self.moving = False
+        self.dancing = False
         self._move_lock = asyncio.Lock()
         self._welcome_seq = 0
         self.conversation_active: Callable[[], bool] = lambda: False
@@ -107,6 +108,24 @@ class Greeter:
 
         await self._move(run)
         return result
+
+    def start_dance(self) -> tuple[bool, str]:
+        """Field Desk "Dance" button: one dance, unless he's already dancing or in the middle of another move."""
+        if self.dancing:
+            return False, "He's already dancing."
+        if self.moving:
+            return False, "He's busy with another move. Try again in a second."
+        log.info("dance requested from the Field Desk")
+        self.dancing = True
+
+        async def dance() -> None:
+            try:
+                await self._move(self._moves.dance)
+            finally:
+                self.dancing = False
+
+        self._spawn(dance())
+        return True, "Dancing!"
 
     async def act_sad(self) -> None:
         """Droop sadly (someone was mean). Runs in the background so Reachy can answer straight away."""

@@ -25,6 +25,7 @@ from greeter.config import Settings, load_settings
 from greeter.event_info import build_instructions, fetch_event_text
 from greeter.greeter import Greeter
 from greeter.liveview import LiveView, make_view_app
+from greeter.drive import Drive, read_pose
 from greeter.phone import PhoneLock, head_yaw_pitch, load_detector
 from greeter.robot import Moves
 from greeter.server import make_app, start_server
@@ -313,8 +314,17 @@ async def run_complimenter(settings: Settings, style: str = "compliment") -> Non
         if roast or both:
             actions["roastlevel"] = set_roast_level
 
+        def dance(_: dict) -> tuple[bool, str]:
+            if comp.start_dance("Field Desk button"):
+                return True, "Dancing!"
+            return False, "He's already dancing."
+
+        actions["dance"] = dance
+        drive = Drive(moves._goto, moves.set_tracking, lambda: read_pose(mini), busy=lambda: comp.dancing)
+        actions["drive"] = drive.press
+
         def extras() -> dict:
-            out = last_compliment()
+            out = {**last_compliment(), **drive.state()}
             if roast or both:
                 out["roast_level"] = level["v"]
             if both:
@@ -335,7 +345,7 @@ async def run_complimenter(settings: Settings, style: str = "compliment") -> Non
         view_runner = await start_live_view(settings, view)
         log.info("complimenter ready")
         try:
-            await asyncio.gather(voice.run(), speech.run(), faces(), view.run())
+            await asyncio.gather(voice.run(), speech.run(), faces(), view.run(), drive.run())
         finally:
             if view_runner:
                 await view_runner.cleanup()
@@ -406,6 +416,7 @@ async def amain() -> None:
             return await greeter.find_person(sees_face, time.monotonic())
 
         presence = {"face": False}
+        drive = Drive(moves._goto, moves.set_tracking, lambda: read_pose(mini), busy=lambda: greeter.moving)
 
         # A phone held up (YOLO): stop following faces and keep the phone centred, so small or bright codes read.
         phone_detector = load_detector(ROOT / "models" / "yolo11n.onnx")
@@ -418,12 +429,14 @@ async def amain() -> None:
                 moves.set_tracking,
                 lambda text: speech.put(text, max_age_s=8.0),
                 lambda: greeter.last_scan_at,
-                busy=lambda: greeter.moving,
+                busy=lambda: greeter.moving or drive.active,  # the operator is driving: leave the head alone
                 read_head=lambda: head_yaw_pitch(mini),
             )
             log.info("phone lock on")
 
         def heard_someone() -> None:
+            if drive.active:
+                return  # the operator is driving him
             if phone_lock is not None and phone_lock.locked:
                 return  # someone's holding up their phone: don't turn away to look for a voice
             if not presence["face"] and not greeter.moving:  # a voice, but nobody in view: go find them
@@ -433,7 +446,9 @@ async def amain() -> None:
         voice.on_guest_speech = heard_someone
         greeter.conversation_active = lambda: voice.active_within(10.0)
 
-        view = LiveView("greeter", mini.media.get_frame, detector.detect, phone_lock)  # in memory only, never saved
+        view = LiveView("greeter", mini.media.get_frame, detector.detect, phone_lock,  # in memory only, never saved
+                        note=lambda: "dancing" if greeter.dancing else None, extra=drive.state,
+                        actions={"dance": lambda body: greeter.start_dance(), "drive": drive.press})
         view_runner = await start_live_view(settings, view)
 
         def on_scan(result: ScanResult) -> None:
@@ -447,7 +462,7 @@ async def amain() -> None:
         try:
             await asyncio.gather(
                 voice.run(), speech.run(), face_loop(settings, greeter, presence),
-                scan_loop(scans, greeter, on_scan=on_scan), view.run(),
+                scan_loop(scans, greeter, on_scan=on_scan), view.run(), drive.run(),
                 *([phone_lock.run()] if phone_lock else []),
             )
         finally:

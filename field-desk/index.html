@@ -215,6 +215,15 @@
     .camera-actions .button{min-height:36px;padding:6px 14px}
     .roast-level{display:inline-flex;border:1px solid #b8b7b1;border-radius:2px;overflow:hidden}
     .roast-level[hidden],.camera-actions .button[hidden]{display:none}
+    .drive[hidden]{display:none}
+    .drive{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#555651}
+    .drive-pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,40px);gap:4px}
+    .drive-pad .button,.drive-row .button{min-height:0;padding:4px 8px;font-size:13px}
+    .drive-pad [data-move="up"]{grid-column:2;grid-row:1}.drive-pad [data-move="left"]{grid-column:1;grid-row:2}
+    .drive-pad [data-move="center"]{grid-column:2;grid-row:2}.drive-pad [data-move="right"]{grid-column:3;grid-row:2}
+    .drive-pad [data-move="down"]{grid-column:2;grid-row:3}
+    .drive-side{display:flex;flex-direction:column;gap:6px}.drive-row{display:flex;gap:6px;flex-wrap:wrap}
+    .drive-row .button{min-height:34px}
     .roast-level button{border:0;background:transparent;font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;color:var(--ink);min-height:36px}
     .roast-level button+button{border-left:1px solid #b8b7b1}
     .roast-level button[aria-pressed="true"]{background:#20211f;color:#fff}
@@ -333,7 +342,14 @@
           <figcaption class="camera-head"><span id="cameraTitle">What Reachy sees</span><span id="cameraFaces"></span></figcaption>
           <div class="camera-frame"><span id="cameraWait">Waiting for his camera…</span><img id="cameraImg" alt="Reachy's camera, with boxes around faces and phones"></div>
           <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span class="outfit" id="cameraOutfit"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
-          <div class="camera-actions" id="complimentActions" hidden><span class="roast-level" id="autoSwitch" role="group" aria-label="Auto or manual" hidden><button type="button" data-auto="1">Auto</button><button type="button" data-auto="0">Manual</button></span><button class="button primary" id="complimentButton" type="button">Give a compliment</button><button class="button" id="roastButton" type="button" hidden>Roast them</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div>
+          <div class="camera-actions" id="complimentActions" hidden><span class="roast-level" id="autoSwitch" role="group" aria-label="Auto or manual" hidden><button type="button" data-auto="1">Auto</button><button type="button" data-auto="0">Manual</button></span><button class="button primary" id="complimentButton" type="button">Give a compliment</button><button class="button" id="roastButton" type="button" hidden>Roast them</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div><div class="camera-actions" id="danceActions" hidden><button class="button" id="danceButton" type="button">Dance</button></div><div class="drive" id="driveActions" hidden role="group" aria-label="Move Reachy">
+            <div class="drive-pad"><button class="button" type="button" data-move="up" aria-label="Look up">↑</button><button class="button" type="button" data-move="left" aria-label="Look left">←</button><button class="button" type="button" data-move="center" aria-label="Look straight ahead">●</button><button class="button" type="button" data-move="right" aria-label="Look right">→</button><button class="button" type="button" data-move="down" aria-label="Look down">↓</button></div>
+            <div class="drive-side">
+              <div class="drive-row"><button class="button" type="button" data-move="body_left">⟲ Turn body left</button><button class="button" type="button" data-move="body_right">Turn body right ⟳</button></div>
+              <div class="drive-row"><button class="button" type="button" data-move="nod">Nod</button><button class="button" type="button" data-move="shake">Shake head</button><button class="button" type="button" data-move="wiggle">Wiggle antennas</button><button class="button" type="button" data-move="release" id="driveRelease">Hand back</button></div>
+              <span id="driveStatus" aria-live="polite">Arrow keys move his head, C looks straight ahead.</span>
+            </div>
+          </div>
         </figure>
         <button class="connection-button" id="checkConnection" type="button">Mirror local Reachy</button>
       </div>
@@ -687,6 +703,12 @@
         $('cameraNote').textContent = v.note ? 'Reachy is ' + v.note : '';
         $('cameraOutfit').textContent = v.outfit === true ? (v.mode === 'roast' ? 'Outfit in view (amber box: what he roasts)' : 'Outfit in view (amber box)') : v.outfit === false && v.faces ? "Can't see an outfit yet: step back a little" : '';
         $('cameraOutfit').dataset.ok = String(v.outfit === true);
+        $('danceActions').hidden = !(v.actions || []).includes('dance');
+        $('driveActions').hidden = !(v.actions || []).includes('drive');
+        $('driveStatus').textContent = v.drive
+          ? `You're driving · head ${v.drive.head}°, body ${v.drive.body}° · back to following faces in ${v.drive.auto_in_s} s`
+          : 'He follows faces on his own. Press a button (or arrow keys, C) to take over.';
+        $('driveRelease').disabled = !v.drive;
         const canCompliment = (v.actions || []).includes('compliment');
         $('complimentActions').hidden = !canCompliment;
         const roasting = v.mode === 'roast';
@@ -722,6 +744,28 @@
         const r = await post('/action/roast');
         print(r.ok ? (r.message || 'On it.') : (r.message || 'Could not do that.'), r.ok ? 'response' : 'error');
         setTimeout(() => { b.disabled = false; }, 2000);
+      });
+      async function drive(move) {
+        const r = await post('/action/drive', { move });
+        if (!r.ok) print(r.message || 'Could not move him.', 'error');
+        else if (move === 'release') print(r.message, 'response');
+        vision();
+      }
+      document.querySelectorAll('#driveActions [data-move]').forEach(b => b.addEventListener('click', () => drive(b.dataset.move)));
+      const driveKeys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', c: 'center', C: 'center' };
+      document.addEventListener('keydown', e => {
+        const move = driveKeys[e.key];
+        if (!move || $('driveActions').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+        e.preventDefault();
+        if (!e.repeat) drive(move);
+      });
+      $('danceButton').addEventListener('click', async () => {
+        const b = $('danceButton');
+        b.disabled = true;
+        const r = await post('/action/dance');
+        print(r.ok ? (r.message || 'Dancing!') : (r.message || 'Could not dance.'), r.ok ? 'response' : 'error');
+        setTimeout(() => { b.disabled = false; }, r.ok ? 6000 : 1500);
       });
       $('complimentButton').addEventListener('click', async () => {
         const b = $('complimentButton');

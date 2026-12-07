@@ -16,6 +16,7 @@ class FakeMoves:
     async def welcome(self): self.calls.append("welcome")
     async def front_desk(self): self.calls.append("front_desk")
     async def perk_up(self): self.calls.append("perk_up")
+    async def dance(self): self.calls.append("dance")
 
 
 def make(compliment=None, delay=0.0):
@@ -195,3 +196,15 @@ async def test_greeter_welcomes_to_configured_event():
     await g.handle_scan(R("success", "Sam", 0))
     await g.drain()
     assert speech.lines[0] == "Welcome, Sam! MLAI welcomes you to the Victor AI Showcase!"
+
+
+async def test_dance_button_dances_once_at_a_time():
+    g, speech, moves = make()
+    assert g.start_dance() == (True, "Dancing!")
+    ok, _ = g.start_dance()  # pressed again straight away
+    assert not ok
+    await g.drain()
+    assert moves.calls == ["dance"] and not g.dancing and not g.moving
+    assert g.start_dance()[0]  # free again once he's finished
+    await g.drain()
+    assert moves.calls == ["dance", "dance"]
