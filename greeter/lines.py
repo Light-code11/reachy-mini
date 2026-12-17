@@ -38,7 +38,7 @@ def welcome_back_line(full_name: str | None) -> str:
     return f"{greeting} You've already checked in, so take a seat whenever you're ready."
 
 
-def welcome_line(full_name: str | None, event_name: str = "OpenAI Dev Day") -> str:
+def welcome_line(full_name: str | None, event_name: str = "Grokbot Community Meetup") -> str:
     name = first_name(full_name)
-    greeting = f"Welcome, {name}!" if name else "Welcome!"
-    return f"{greeting} MLAI welcomes you to the {event_name}!"
+    greeting = f"Hi {name}! " if name else ""
+    return f"{greeting}Welcome to the {event_name}, hosted by MLAI!"

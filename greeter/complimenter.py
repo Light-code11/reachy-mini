@@ -205,13 +205,15 @@ class Complimenter:
         self._last_at = float("-inf")
         self._busy = False
         self.dancing = False
+        self.music_playing: Callable[[], bool] = lambda: False  # a song is on: no roasts over the music
         self.last: dict | None = None  # the last compliment: text, when (monotonic), generic or not, manual or not
         self._clock = time.monotonic
         self._tasks: set[asyncio.Task] = set()
         self._move_lock = asyncio.Lock()
 
     async def handle_face(self, present: bool, now: float, can_prompt: bool = True) -> None:
-        allowed = self.auto and can_prompt and not self.quiet and not self._busy and not self.dancing
+        allowed = (self.auto and can_prompt and not self.quiet and not self._busy and not self.dancing
+                   and not self.music_playing())
         new_person = self._arrival.update(present, now, can_prompt=allowed)
         # Repeats only once someone has had their first one (the arrival rule handles the first, after a pause).
         still_here = present and allowed and self._last_at > float("-inf") and now - self._last_at >= REPEAT_AFTER_S
@@ -252,6 +254,8 @@ class Complimenter:
             return False, 'He\'s in quiet mode. Say "Reachy, wake up" first.'
         if self.dancing:
             return False, "He's dancing. Try again in a few seconds."
+        if self.music_playing():
+            return False, "A song is playing. Press Stop music first."
         if self._busy:
             return False, "He's already working on one."
         log.info("%s requested from the Field Desk", kind)
@@ -279,6 +283,9 @@ class Complimenter:
         """Speech-queue sink: a line queued before 'be quiet' is dropped, not spoken."""
         if self.quiet:
             log.info("quiet: dropped %r", text)
+            return
+        if self.music_playing():
+            log.info("music on: dropped %r", text)
             return
         await say(text)
 

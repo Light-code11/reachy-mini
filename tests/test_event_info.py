@@ -57,3 +57,9 @@ def test_instructions_include_robot_self_knowledge():
 def test_instructions_use_event_name():
     text = build_instructions("event", "", "Victor AI Showcase")
     assert "Victor AI Showcase" in text and "Dev Day" not in text
+
+
+async def test_no_event_url_ignores_old_cache(tmp_path):
+    cache = tmp_path / "event_info.md"
+    cache.write_text("Codex Community Meetup")
+    assert await fetch_event_text("", cache) == ""

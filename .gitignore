@@ -10,3 +10,5 @@ docs/reel-script.md
 .DS_Store
 .pytest_cache/
 models/
+.env.bak
+data/music/

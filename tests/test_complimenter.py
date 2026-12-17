@@ -233,3 +233,20 @@ async def test_mix_fallbacks_match_the_kind():
     c.compliment_now("roast"); await c.drain()
     c.compliment_now("compliment"); await c.drain()
     assert speech.lines == [FALLBACK_ROASTS[0], FALLBACK_COMPLIMENTS[0]]
+
+
+async def test_no_roasts_over_a_song():
+    c, speech, moves = make()
+    playing = {"on": True}
+    c.music_playing = lambda: playing["on"]
+    await c.handle_face(True, 0.0)
+    await visit(c, 0.5)
+    assert speech.lines == [] and moves.calls == []  # nobody gets complimented while the music plays
+    assert not c.compliment_now()[0]
+    said = []
+    async def say(text): said.append(text)
+    await c.say("queued before the song", say)
+    assert said == []  # a line that was already queued is dropped
+    playing["on"] = False
+    await c.say("after the song", say)
+    assert said == ["after the song"]

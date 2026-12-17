@@ -18,10 +18,10 @@ def test_first_name_cases(raw, expected):
     assert first_name(raw) == expected
 
 def test_welcome_line_with_name():
-    assert welcome_line("Sarah Chen") == "Welcome, Sarah! MLAI welcomes you to the OpenAI Dev Day!"
+    assert welcome_line("Sarah Chen") == "Hi Sarah! Welcome to the Grokbot Community Meetup, hosted by MLAI!"
 
 def test_welcome_line_without_name():
-    assert welcome_line(None) == "Welcome! MLAI welcomes you to the OpenAI Dev Day!"
+    assert welcome_line(None) == "Welcome to the Grokbot Community Meetup, hosted by MLAI!"
 
 def test_fixed_lines():
     assert FRONT_DESK_LINE == "Hmm, I couldn't check you in. Please find a host at the front desk and they'll sort you out!"
@@ -44,4 +44,4 @@ def test_all_set_line():
 
 
 def test_welcome_line_uses_event_name():
-    assert welcome_line("Sarah Chen", "Victor AI Showcase") == "Welcome, Sarah! MLAI welcomes you to the Victor AI Showcase!"
+    assert welcome_line("Sarah Chen", "Victor AI Showcase") == "Hi Sarah! Welcome to the Victor AI Showcase, hosted by MLAI!"
