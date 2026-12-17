@@ -15,7 +15,7 @@ class Settings:
     server_port: int = 8765
     daemon_url: str = "http://127.0.0.1:8000"
     event_url: str = "https://luma.com/event/evt-ZLcgMdLTqHF8bK3"
-    event_name: str = "OpenAI Dev Day"  # spoken: "MLAI welcomes you to the {event_name}!"
+    event_name: str = "Grokbot Community Meetup"  # spoken: "Welcome to the {event_name}, hosted by MLAI!"
     transcript_port: int = 8780  # translator mode: live transcript page at http://127.0.0.1:8780
     view_port: int = 8781  # camera view for the Field Desk at http://127.0.0.1:8781/camera.mjpg
     roast_level: int = 3  # roast mode: 1 playful, 2 spicy, 3 savage (also changeable on the Field Desk)

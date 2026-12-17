@@ -76,7 +76,7 @@ Rules:
 """
 
 
-def build_instructions(event_text: str, extra_text: str, event_name: str = "OpenAI Dev Day") -> str:
+def build_instructions(event_text: str, extra_text: str, event_name: str = "Grokbot Community Meetup") -> str:
     sections = [_RULES.replace("{event_name}", event_name), "## Event page (from Luma)", event_text.strip() or "(not available)"]
     if extra_text.strip():
         sections += ["## Extra details from the hosts", extra_text.strip()]

@@ -17,7 +17,7 @@ def test_defaults_and_overrides():
 
 def test_event_name_defaults_and_overrides():
     from greeter.config import load_settings
-    assert load_settings({"OPENAI_API_KEY": "k"}).event_name == "OpenAI Dev Day"
+    assert load_settings({"OPENAI_API_KEY": "k"}).event_name == "Grokbot Community Meetup"
     assert load_settings({"OPENAI_API_KEY": "k", "EVENT_NAME": "Victor AI Showcase"}).event_name == "Victor AI Showcase"
 
 

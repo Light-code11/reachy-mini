@@ -28,7 +28,7 @@ class Greeter:
         arrival: ArrivalPrompter,
         get_compliment: Callable[[], Awaitable[str | None]],
         compliment_window_s: float = 6.0,
-        event_name: str = "OpenAI Dev Day",
+        event_name: str = "Grokbot Community Meetup",
     ) -> None:
         self._speech = speech
         self._moves = moves
