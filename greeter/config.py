@@ -14,7 +14,7 @@ class Settings:
     roast_model: str = "gpt-4.1"  # roast mode: funnier than mini, still ~2 s
     server_port: int = 8765
     daemon_url: str = "http://127.0.0.1:8000"
-    event_url: str = "https://luma.com/event/evt-ZLcgMdLTqHF8bK3"
+    event_url: str = ""  # the event's public Luma page; empty = name only
     event_name: str = "Grokbot Community Meetup"  # spoken: "Welcome to the {event_name}, hosted by MLAI!"
     transcript_port: int = 8780  # translator mode: live transcript page at http://127.0.0.1:8780
     view_port: int = 8781  # camera view for the Field Desk at http://127.0.0.1:8781/camera.mjpg

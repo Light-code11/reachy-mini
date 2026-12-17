@@ -37,6 +37,8 @@ def html_to_text(html: str) -> str:
 
 
 async def fetch_event_text(url: str, cache_path: Path) -> str:
+    if not url:  # no event page set: don't fall back to an old event's cached page
+        return ""
     try:
         async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
             response = await client.get(url, headers={"User-Agent": "Mozilla/5.0 (Reachy greeter)"})
