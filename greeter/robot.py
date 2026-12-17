@@ -159,6 +159,10 @@ class Moves:
             time.sleep(0.1)
             self._mini.goto_target(**kwargs)
 
+    async def rest(self) -> None:
+        """Back to facing front, head level, antennas down (after a song)."""
+        await asyncio.to_thread(self._goto, head=_pose(), antennas=[0.0, 0.0], body_yaw=0.0, duration=0.8)
+
     async def point_head(self, yaw_deg: float, pitch_deg: float, duration: float = 0.25) -> None:
         """Aim the head (phone lock). Body stays put; head tracking should already be off."""
         await asyncio.to_thread(self._goto, head=_pose(yaw=yaw_deg, pitch=pitch_deg), duration=duration)

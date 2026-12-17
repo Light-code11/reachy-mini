@@ -24,6 +24,21 @@ MODES = ("greeter", "compliment", "roast", "mix", "operator", "translator")
 TRANSCRIPT_URL = "http://127.0.0.1:8780"
 VIEW_URL = "http://127.0.0.1:8781"
 READY_LINE = "Press Ctrl+C here to stop Reachy"
+MUSIC_DIR = ROOT / "data" / "music"
+MAX_SONG_BYTES = 50_000_000
+SONG_TYPES = (".mp3", ".m4a", ".wav", ".ogg", ".aac", ".flac")
+
+
+def safe_song_name(filename: str) -> str | None:
+    """A plain file name for data/music/: letters, digits, dash, underscore; known audio types only."""
+    import re
+
+    path = Path(filename)
+    ext = path.suffix.lower()
+    if ext not in SONG_TYPES:
+        return None
+    stem = re.sub(r"[^A-Za-z0-9_-]+", "_", path.stem).strip("_")[:80] or "song"
+    return stem + ext
 
 # start.sh output -> one status per check: (check, text that means ok, texts that mean it failed)
 CHECKS = (
@@ -165,7 +180,7 @@ def make_desk_app(launcher: Launcher, page_dir: Path = PAGE_DIR) -> web.Applicat
         return None
 
     async def index(_: web.Request) -> web.FileResponse:
-        return web.FileResponse(page_dir / "index.html")
+        return web.FileResponse(page_dir / "index.html", headers={"Cache-Control": "no-store"})
 
     async def status(_: web.Request) -> web.Response:
         return web.json_response(await launcher.status(), dumps=lambda o: json.dumps(o, ensure_ascii=False))
@@ -204,7 +219,59 @@ def make_desk_app(launcher: Launcher, page_dir: Path = PAGE_DIR) -> web.Applicat
         except (ClientError, asyncio.TimeoutError, ValueError):
             return web.json_response({"ok": False, "message": "Reachy's app isn't answering. Is he running?"}, status=503)
 
-    app = web.Application()
+    async def use_key(request: web.Request) -> web.Response:
+        """"Use key from clipboard": runs scripts/use-key.sh (checks the copied OpenAI key, saves it, restarts him)."""
+        if (bad := json_only(request)) is not None:
+            return bad
+        proc = await asyncio.create_subprocess_exec(
+            str(ROOT / "scripts" / "use-key.sh"), cwd=str(ROOT),
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+        try:
+            out, _ = await asyncio.wait_for(proc.communicate(), 60)
+        except asyncio.TimeoutError:
+            proc.kill()
+            return web.json_response({"ok": False, "lines": ["Timed out checking the key."]}, status=504)
+        lines = [ln.replace("\x1b[32m✔\x1b[0m", "✔").replace("\x1b[31m✘\x1b[0m", "✘").strip()
+                 for ln in out.decode(errors="replace").splitlines() if ln.strip()]
+        ok = proc.returncode == 0
+        log.info("desk: use-key %s", "ok" if ok else "refused")
+        return web.json_response({"ok": ok, "lines": lines}, status=200 if ok else 400)
+
+    async def forward(name: str, body: dict) -> web.Response:
+        try:
+            async with ClientSession(timeout=ClientTimeout(total=5)) as sess:
+                async with sess.post(f"{VIEW_URL}/action/{name}", json=body) as r:
+                    return web.json_response(await r.json(), status=r.status)
+        except (ClientError, asyncio.TimeoutError, ValueError):
+            return web.json_response({"ok": False, "message": "Reachy's app isn't answering. Is he running?"}, status=503)
+
+    async def upload_song(request: web.Request) -> web.Response:
+        """Dance to a song: save the uploaded MP3 in data/music/, then tell Reachy to play it."""
+        if request.headers.get("X-Field-Desk") != "1":  # a custom header: other websites can't send this
+            return web.json_response({"ok": False, "message": "Field Desk only"}, status=403)
+        reader = await request.multipart()
+        part = await reader.next()
+        if part is None or part.name != "song" or not part.filename:
+            return web.json_response({"ok": False, "message": "No song attached."}, status=400)
+        name = safe_song_name(part.filename)
+        if name is None:
+            return web.json_response({"ok": False, "message": "Use an MP3, M4A, WAV or OGG file."}, status=400)
+        MUSIC_DIR.mkdir(parents=True, exist_ok=True)
+        size = 0
+        with open(MUSIC_DIR / name, "wb") as f:
+            while chunk := await part.read_chunk():
+                size += len(chunk)
+                if size > MAX_SONG_BYTES:
+                    f.close()
+                    (MUSIC_DIR / name).unlink(missing_ok=True)
+                    return web.json_response({"ok": False, "message": "That file is too big (50 MB max)."}, status=413)
+                f.write(chunk)
+        log.info("desk: song uploaded: %s (%.1f MB)", name, size / 1e6)
+        return await forward("music", {"song": name})
+
+    app = web.Application(client_max_size=MAX_SONG_BYTES + 1_000_000)
+    app.router.add_post("/song", upload_song)
+    app.router.add_post("/usekey", use_key)
     app.router.add_post("/action/{name}", action)
     app.router.add_get("/", index)
     app.router.add_get("/status", status)

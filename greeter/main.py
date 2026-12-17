@@ -26,6 +26,7 @@ from greeter.event_info import build_instructions, fetch_event_text
 from greeter.greeter import Greeter
 from greeter.liveview import LiveView, make_view_app
 from greeter.drive import Drive, read_pose
+from greeter.music import MusicControl, SongDancer
 from greeter.phone import PhoneLock, head_yaw_pitch, load_detector
 from greeter.robot import Moves
 from greeter.server import make_app, start_server
@@ -320,11 +321,20 @@ async def run_complimenter(settings: Settings, style: str = "compliment") -> Non
             return False, "He's already dancing."
 
         actions["dance"] = dance
-        drive = Drive(moves._goto, moves.set_tracking, lambda: read_pose(mini), busy=lambda: comp.dancing)
+        def song_hush(listen: bool) -> None:  # song on: stop listening and cut him off; after: as he was
+            voice.set_listening(listen)
+            voice.set_muted(not listen or comp.quiet)
+
+        music = MusicControl(SongDancer(mini, settings.music_latency_s, settings.music_speed), comp._move, lambda: comp.dancing,
+                             song_hush, moves.set_tracking, moves.rest)
+        drive = Drive(moves._goto, moves.set_tracking, lambda: read_pose(mini),
+                      busy=lambda: comp.dancing or music.playing)
         actions["drive"] = drive.press
+        actions["music"] = music.press
+        comp.music_playing = lambda: music.playing
 
         def extras() -> dict:
-            out = {**last_compliment(), **drive.state()}
+            out = {**last_compliment(), **drive.state(), **music.state()}
             if roast or both:
                 out["roast_level"] = level["v"]
             if both:
@@ -402,7 +412,15 @@ async def amain() -> None:
             await greeter_ref[0].act_sad()
 
         voice = RealtimeVoice(settings, mini, instructions, TOOLS, make_tool_handler(rate_current_fit, act_sad, lambda: look_at_me()))
-        speech = SpeechQueue(voice.say_exact)
+        music_ref: list[MusicControl] = []
+
+        async def say_unless_music(text: str) -> None:
+            if music_ref and music_ref[0].playing:
+                log.info("music on: dropped %r", text)
+                return
+            await voice.say_exact(text)
+
+        speech = SpeechQueue(say_unless_music)
         moves = Moves(mini, settings.daemon_url)
         greeter = Greeter(speech, moves, CheckinGate(), ArrivalPrompter(), get_compliment,
                           event_name=settings.event_name)
@@ -416,7 +434,15 @@ async def amain() -> None:
             return await greeter.find_person(sees_face, time.monotonic())
 
         presence = {"face": False}
-        drive = Drive(moves._goto, moves.set_tracking, lambda: read_pose(mini), busy=lambda: greeter.moving)
+        def song_hush(listen: bool) -> None:  # song on: stop listening and cut him off mid-sentence
+            voice.set_listening(listen)
+            voice.set_muted(not listen)
+
+        music = MusicControl(SongDancer(mini, settings.music_latency_s, settings.music_speed), greeter._move, lambda: greeter.moving,
+                             song_hush, moves.set_tracking, moves.rest)
+        music_ref.append(music)
+        drive = Drive(moves._goto, moves.set_tracking, lambda: read_pose(mini),
+                      busy=lambda: greeter.moving or music.playing)
 
         # A phone held up (YOLO): stop following faces and keep the phone centred, so small or bright codes read.
         phone_detector = load_detector(ROOT / "models" / "yolo11n.onnx")
@@ -447,8 +473,10 @@ async def amain() -> None:
         greeter.conversation_active = lambda: voice.active_within(10.0)
 
         view = LiveView("greeter", mini.media.get_frame, detector.detect, phone_lock,  # in memory only, never saved
-                        note=lambda: "dancing" if greeter.dancing else None, extra=drive.state,
-                        actions={"dance": lambda body: greeter.start_dance(), "drive": drive.press})
+                        note=lambda: "dancing" if greeter.dancing or music.playing else None,
+                        extra=lambda: {**drive.state(), **music.state()},
+                        actions={"dance": lambda body: greeter.start_dance(), "drive": drive.press,
+                                 "music": music.press})
         view_runner = await start_live_view(settings, view)
 
         def on_scan(result: ScanResult) -> None:

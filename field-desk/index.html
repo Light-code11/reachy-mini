@@ -215,6 +215,10 @@
     .camera-actions .button{min-height:36px;padding:6px 14px}
     .roast-level{display:inline-flex;border:1px solid #b8b7b1;border-radius:2px;overflow:hidden}
     .roast-level[hidden],.camera-actions .button[hidden]{display:none}
+    .music[hidden]{display:none}
+    .music{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#555651}
+    .music input[type=file]{font:inherit;font-size:13px;max-width:240px}
+    .music .button{min-height:36px;padding:6px 14px}
     .drive[hidden]{display:none}
     .drive{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#555651}
     .drive-pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,40px);gap:4px}
@@ -342,7 +346,12 @@
           <figcaption class="camera-head"><span id="cameraTitle">What Reachy sees</span><span id="cameraFaces"></span></figcaption>
           <div class="camera-frame"><span id="cameraWait">Waiting for his camera…</span><img id="cameraImg" alt="Reachy's camera, with boxes around faces and phones"></div>
           <div class="camera-status" aria-live="polite"><span class="look" id="cameraLook" data-look="nobody">Nobody in view</span><span class="phone" id="cameraPhone"></span><span class="outfit" id="cameraOutfit"></span><span id="cameraScan"></span><span id="cameraNote"></span></div>
-          <div class="camera-actions" id="complimentActions" hidden><span class="roast-level" id="autoSwitch" role="group" aria-label="Auto or manual" hidden><button type="button" data-auto="1">Auto</button><button type="button" data-auto="0">Manual</button></span><button class="button primary" id="complimentButton" type="button">Give a compliment</button><button class="button" id="roastButton" type="button" hidden>Roast them</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div><div class="camera-actions" id="danceActions" hidden><button class="button" id="danceButton" type="button">Dance</button></div><div class="drive" id="driveActions" hidden role="group" aria-label="Move Reachy">
+          <div class="camera-actions" id="complimentActions" hidden><span class="roast-level" id="autoSwitch" role="group" aria-label="Auto or manual" hidden><button type="button" data-auto="1">Auto</button><button type="button" data-auto="0">Manual</button></span><button class="button primary" id="complimentButton" type="button">Give a compliment</button><button class="button" id="roastButton" type="button" hidden>Roast them</button><span class="roast-level" id="roastLevel" role="group" aria-label="Roast level" hidden><button type="button" data-level="1">Playful</button><button type="button" data-level="2">Spicy</button><button type="button" data-level="3">Savage</button></span><span class="said" id="cameraSaid" aria-live="polite"></span></div><div class="camera-actions" id="danceActions" hidden><button class="button" id="danceButton" type="button">Dance</button></div><div class="music" id="musicActions" hidden role="group" aria-label="Dance to a song">
+            <label for="songFile">Dance to a song:</label><input id="songFile" type="file" accept=".mp3,.m4a,.wav,.ogg,.aac,.flac,audio/*">
+            <button class="button primary" id="songButton" type="button" disabled>Dance to this song</button>
+            <button class="button" id="songStop" type="button" hidden>Stop music</button>
+            <span id="songStatus" aria-live="polite"></span>
+          </div><div class="drive" id="driveActions" hidden role="group" aria-label="Move Reachy">
             <div class="drive-pad"><button class="button" type="button" data-move="up" aria-label="Look up">↑</button><button class="button" type="button" data-move="left" aria-label="Look left">←</button><button class="button" type="button" data-move="center" aria-label="Look straight ahead">●</button><button class="button" type="button" data-move="right" aria-label="Look right">→</button><button class="button" type="button" data-move="down" aria-label="Look down">↓</button></div>
             <div class="drive-side">
               <div class="drive-row"><button class="button" type="button" data-move="body_left">⟲ Turn body left</button><button class="button" type="button" data-move="body_right">Turn body right ⟳</button></div>
@@ -362,7 +371,7 @@
           <div class="mode-list" role="group" aria-labelledby="modeTitle" aria-describedby="modeCount"><button class="mode" type="button" data-mode="greeter" aria-pressed="true"><span class="mode-title">Greeter</span><span class="mode-detail">Welcome guests</span></button><button class="mode" type="button" data-mode="translator" aria-pressed="true"><span class="mode-title">Translator</span><span class="mode-detail">Bridge two languages</span></button><button class="mode" type="button" data-mode="compliment" aria-pressed="false"><span class="mode-title">Compliments</span><span class="mode-detail">Notice a detail</span></button><button class="mode" type="button" data-mode="roast" aria-pressed="false"><span class="mode-title">Roast</span><span class="mode-detail">Tease the outfit</span></button><button class="mode" type="button" data-mode="mix" aria-pressed="false"><span class="mode-title">Mix</span><span class="mode-detail">Compliment or roast, at random</span></button><button class="mode" type="button" data-mode="operator" aria-pressed="false"><span class="mode-title">Operator</span><span class="mode-detail">You press compliment or roast</span></button></div>
           <div class="mode-desc" id="modeDescription" aria-live="polite">Welcome a guest in English and Spanish.</div>
           <div class="divider"></div>
-          <div class="actions"><button class="button primary" id="startButton" type="button" aria-describedby="startHint">Start preview</button><button class="button stop" id="stopButton" type="button" disabled>Stop preview</button></div>
+          <div class="actions"><button class="button primary" id="startButton" type="button" aria-describedby="startHint">Start preview</button><button class="button stop" id="stopButton" type="button" disabled>Stop preview</button><button class="button" id="useKeyButton" type="button" title="Copy a new OpenAI key (sk-...) first">Use OpenAI key from clipboard</button></div>
           <div class="hint" id="startHint" role="status">Try a scripted exchange in the console.</div>
         </section>
         <aside class="ready-panel" aria-labelledby="readinessTitle">
@@ -555,6 +564,17 @@
       $('commandForm').addEventListener('submit',e=>{e.preventDefault();const field=$('commandInput');command(field.value);field.value=''});
       $('clearConsole').addEventListener('click',()=>{log.replaceChildren();print('Console cleared.')});
       $('checkConnection').addEventListener('click', connection.toggle);
+      $('useKeyButton').addEventListener('click', async () => {
+        const b = $('useKeyButton');
+        b.disabled = true;
+        print('Checking the OpenAI key on your clipboard…');
+        try {
+          const r = await post('/usekey');
+          (r.lines || []).forEach(line => print(line, line.includes('✘') ? 'error' : 'response'));
+          if (!r.lines) print(r.ok ? 'Key switched.' : 'Could not switch the key.', r.ok ? 'response' : 'error');
+        } catch (_) { print('The Field Desk server is not answering.', 'error'); }
+        b.disabled = false;
+      });
       $('startButton').addEventListener('click',()=>command('start'));$('stopButton').addEventListener('click',()=>command('stop'));
 
       // ---- Live control: only when this page is served by ./scripts/desk.sh (http://127.0.0.1:8790) ----
@@ -705,6 +725,11 @@
         $('cameraOutfit').dataset.ok = String(v.outfit === true);
         $('danceActions').hidden = !(v.actions || []).includes('dance');
         $('driveActions').hidden = !(v.actions || []).includes('drive');
+        $('musicActions').hidden = !(v.actions || []).includes('music');
+        const m = v.music, mmss = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+        $('songStop').hidden = !m;
+        $('songStatus').textContent = !m ? '' : !m.bpm ? 'Finding the beat…'
+          : `Playing ${m.title} · ${m.bpm} BPM · ${mmss(m.at_s)} / ${mmss(m.length_s)}`;
         $('driveStatus').textContent = v.drive
           ? `You're driving · head ${v.drive.head}°, body ${v.drive.body}° · back to following faces in ${v.drive.auto_in_s} s`
           : 'He follows faces on his own. Press a button (or arrow keys, C) to take over.';
@@ -744,6 +769,27 @@
         const r = await post('/action/roast');
         print(r.ok ? (r.message || 'On it.') : (r.message || 'Could not do that.'), r.ok ? 'response' : 'error');
         setTimeout(() => { b.disabled = false; }, 2000);
+      });
+      $('songFile').addEventListener('change', () => { $('songButton').disabled = !$('songFile').files.length; });
+      $('songButton').addEventListener('click', async () => {
+        const file = $('songFile').files[0];
+        if (!file) return;
+        const b = $('songButton');
+        b.disabled = true;
+        print(`Sending ${file.name} to Reachy…`);
+        const form = new FormData();
+        form.append('song', file);
+        try {
+          const r = await fetch('/song', { method: 'POST', headers: { 'X-Field-Desk': '1' }, body: form }).then(x => x.json());
+          print(r.message || (r.ok ? 'Playing.' : 'Could not play that song.'), r.ok ? 'response' : 'error');
+        } catch (_) { print('The Field Desk server is not answering.', 'error'); }
+        b.disabled = false;
+        vision();
+      });
+      $('songStop').addEventListener('click', async () => {
+        const r = await post('/action/music', { stop: true });
+        print(r.message || 'Stopping.', r.ok ? 'response' : 'error');
+        vision();
       });
       async function drive(move) {
         const r = await post('/action/drive', { move });

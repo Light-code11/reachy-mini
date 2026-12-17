@@ -20,6 +20,8 @@ class Settings:
     view_port: int = 8781  # camera view for the Field Desk at http://127.0.0.1:8781/camera.mjpg
     roast_level: int = 3  # roast mode: 1 playful, 2 spicy, 3 savage (also changeable on the Field Desk)
     mode: str = "greeter"  # or "translator", "compliment", "roast", "mix", "operator"
+    music_latency_s: float = 0.12  # dance to a song: how far his speaker lags; raise if moves are early
+    music_speed: float = 0.5  # dance to a song: moves per beat (0.5 half-time, 1.0 every beat)
 
 
 MODES = ("greeter", "translator", "compliment", "roast", "mix", "operator")
@@ -36,6 +38,8 @@ _OPTIONAL = {
     "REACHY_MODE": ("mode", lambda v: v.lower()),
     "TRANSCRIPT_PORT": ("transcript_port", int),
     "VIEW_PORT": ("view_port", int),
+    "REACHY_MUSIC_LATENCY": ("music_latency_s", float),
+    "REACHY_MUSIC_SPEED": ("music_speed", lambda v: min(1.0, max(0.25, float(v)))),
     "ROAST_LEVEL": ("roast_level", lambda v: min(3, max(1, int(v)))),
 }
 
